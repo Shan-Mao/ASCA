@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="354" height="94" viewBox="0 0 354 94" fill="none">
+  <defs>
+    <linearGradient id="sub-bg-l" x1="0" y1="0" x2="354" y2="94" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f9faf7" />
+      <stop offset="100%" stop-color="#edf3ef" />
+    </linearGradient>
+    <pattern id="lattice-l" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#116466" stroke-width="0.65" stroke-opacity="0.1" />
+      <circle cx="0" cy="0" r="1.1" fill="#116466" fill-opacity="0.13" />
+    </pattern>
+  </defs>
+
+  
+  <rect x="1" y="1" width="352" height="92" rx="16" fill="url(#sub-bg-l)" stroke="#c8d8cf" stroke-width="1.2" />
+  <rect x="2" y="2" width="350" height="90" rx="15" fill="url(#lattice-l)" />
+  <rect x="7" y="7" width="340" height="80" rx="11" fill="none" stroke="#116466" stroke-width="0.7" stroke-opacity="0.15" />
+
+  
+  <g opacity="0.2">
+    <path d="M 285 94 C 304 78, 326 75, 353 82" stroke="#25734c" stroke-width="1.2" fill="none" />
+    <path d="M 308 82 C 306 72, 318 70, 324 77 C 319 85, 311 86, 308 82 Z" fill="#25734c" />
+    <path d="M 332 78 C 338 69, 349 71, 350 80 C 342 84, 335 83, 332 78 Z" fill="#116466" />
+  </g>
+
+  
+  <rect x="20" y="23" width="48" height="48" rx="13" fill="#ffffff" stroke="#c3d5cb" stroke-width="1.1" />
+  <rect x="33" y="36" width="9" height="9" rx="2.2" fill="#116466" />
+  <rect x="46" y="36" width="9" height="9" rx="2.2" fill="#25734c" fill-opacity="0.75" />
+  <rect x="33" y="49" width="9" height="9" rx="2.2" fill="#25734c" fill-opacity="0.75" />
+  <rect x="46" y="49" width="9" height="9" rx="2.2" fill="#116466" fill-opacity="0.4" />
+
+  
+  <text x="82" y="42" fill="#142220" font-family="-apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, &#39;PingFang SC&#39;, sans-serif" font-size="15.5" font-weight="700">根站点主页 · 作品总览</text>
+  <text x="82" y="63" fill="#526b64" font-family="-apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, &#39;PingFang SC&#39;, sans-serif" font-size="12">浏览全站实验目录与索引</text>
+
+  
+  <text x="326" y="53" text-anchor="end" fill="#116466" font-family="-apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, sans-serif" font-size="17" font-weight="600">↗</text>
+</svg>

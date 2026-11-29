@@ -1,59 +1,85 @@
-# ASCA
+<div align="center">
 
-一个静态站点，用来放各种自包含的「东西」：情景体验、小游戏、小工具。每个项目放在自己的文件夹里，互不引用、互不影响，可以单独打开，也可以整体搬走。
+# ◒ ASCA
 
-站点本身没有框架、没有构建步骤，只用一个 Node 内置模块写的静态服务器。
+**Web Interactive Scenes & Narrative Experiments**
 
-## 目录结构
+一个轻量级纯静态前端根站点与多场景交互实验仓库
+
+[![GitHub Pages](https://img.shields.io/badge/Deploy-Static%20Web-116466?style=flat-square&logo=githubpages&logoColor=white)](https://shan-mao.github.io/ASCA/)
+[![HTML5](https://img.shields.io/badge/HTML5-Semantic-25734c?style=flat-square&logo=html5&logoColor=white)](https://developer.mozilla.org/docs/Web/HTML)
+[![CSS3](https://img.shields.io/badge/CSS3-Modern%20Layout-172026?style=flat-square&logo=css3&logoColor=white)](https://developer.mozilla.org/docs/Web/CSS)
+[![Vanilla JS](https://img.shields.io/badge/JavaScript-Zero%20Dependency-647379?style=flat-square&logo=javascript&logoColor=white)](https://developer.mozilla.org/docs/Web/JavaScript)
+
+[根站点导航 (`index.html`)](./index.html) · [场景目录 (`scenes/`)](./scenes/) · [本地预览](#-本地运行)
+
+</div>
+
+
+## 📌 关于仓库
+
+**ASCA** 是一个零构建依赖的纯静态 Web 实验室与根网站目录，用于承载各类独立网页设计、视觉排版实验、交互式叙事与前端界面原型。
+
+仓库采用「**根导航页 + 独立子场景（`scenes/*`）**」的模块化组织方式：每个子目录均拥有独立的页面结构、视觉语言与交互逻辑，同时共用根目录的公共静态资源与导航索引。
+
+---
+
+## ✨ 设计原则
+
+* **零框架与零构建（Zero-Dependency）**：完全基于原生 HTML5、现代 CSS（Grid / Flex / CSS Variables）与 ES6+ JavaScript 编写，开箱即用，可直接部署至 GitHub Pages 或任意静态托管平台。
+* **多页面与独立情景隔离**：每个场景（`scenes/<scene-name>/`）作为独立子站运行，互不干扰，便于持续迭代与归档新作品。
+* **跨页状态与细节交互**：注重浏览器原生 API（`localStorage`、Web Audio、SVG 动效与响应式排版）在网页体验中的细腻表达。
+
+---
+
+## 🗂️ 仓库结构
 
 ```text
-index.js                      # Node HTTP 静态服务入口
-package.json                  # 启动与检查命令
-public/                       # 唯一的静态根目录
-├── index.html                # 首页：列出所有项目
-├── index.css                 # 首页样式
-├── assets/
-│   └── favicon.svg
-├── scenes/                   # 每一个项目一个文件夹
-│   └── care-home/            # 情景：梅麓疗养院（滚动叙事）
-│       ├── index.html
-│       ├── styles.css
-│       ├── app.js
-│       └── media/            # 只属于这个情景的图片
-└── template/                 # 空的情景骨架，复制它就能开新项目
+ASCA/
+├── index.html              # 根网站主页与全站场景导航索引
+├── assets/                 # 根站点公共图标、样式与共享静态资源
+├── scenes/                 # 独立网页情景与交互实验集合
+│   └── care-home/          # 子场景 01：半山疗养院多页面叙事站点
+│   └── ...                 # 更多实验场景持续扩展中
+└── README.md               # 仓库说明文档
+
+```
+
+---
+
+## 🚀 本地运行
+
+由于部分子场景涉及多页面跳转、本地存储同步或音视频资源加载，建议通过本地 HTTP 服务器访问根目录：
+
+```bash
+# 克隆仓库
+git clone [https://github.com/Shan-Mao/ASCA.git](https://github.com/Shan-Mao/ASCA.git)
+cd ASCA
+
+# 启动本地静态服务器（任选一种）
+python -m http.server 8080
+# 或
+npx serve .
+
+```
+
+启动后在浏览器访问 `http://localhost:8080/` 即可进入根网站主页。
+
+---
+
+## 🧩 扩展新场景
+
+如需在仓库中新增独立网页项目，只需在 `scenes/` 下新建子目录并在根目录 `index.html` 中添加对应入口卡片即可：
+
+```text
+scenes/
+└── your-new-scene/
     ├── index.html
     ├── styles.css
     └── app.js
+
 ```
 
-### 为什么这样分
+---
 
-- **一个项目 = 一个文件夹**。一个项目需要的 HTML、CSS、JS、图片全部在自己的目录里，不改别处就能删掉或替换。
-- **资源用相对路径**。所以 `scenes/care-home/` 整个目录复制出去也能单独运行。
-- **服务器没有额外配置**。`/scenes/<名字>/` 会自动打开该目录的 `index.html`，新增项目不用改 `index.js`。
-
-## 新增一个项目
-
-1. 复制 `public/template/` 到 `public/scenes/<你的名字>/`。
-2. 改里面的 `index.html` / `styles.css` / `app.js`，图片放进同级的 `media/`。
-3. 在 `public/index.html` 的卡片列表里加一个链接：`./scenes/<你的名字>/`。
-4. 刷新首页即可，`index.js` 不用动。
-
-项目名建议只用小写字母、数字和连字符（例如 `care-home`、`memory-game`、`unit-converter`），服务器按这个规则识别 `/scenes/<名字>/`。
-
-## 现有项目
-
-### 梅麓疗养院 `scenes/care-home/`
-
-绿色清新的园林式疗养院，越往下滚越不对劲。六个阶段：首屏、日常照护、玫瑰藤架、家属来信、夜间巡房、走廊终局。
-
-- 首屏与中段只使用建筑与院区风景照片，没有人物照，也没有病床。
-- 「打开花园灯」会切换院区小路照片的明暗。
-- 家属来信之后进入夜间段落，含监控、假安全画面与贴近镜头的惊吓。
-- 环境音必须手动开启；系统「降低动态效果」时关闭闪动与音效。
-
-这是一个**虚构作品**，不提供任何真实医疗、护理或预约服务，也不收集个人信息。
-
-## 图片来源
-
-`scenes/care-home/media/` 内的照片来自 Unsplash，以及 Wikimedia Commons 的公有领域 / 知识共享素材。新增素材时请一并记录来源与许可。
+Maintained by [@Shan-Mao](https://github.com/Shan-Mao)

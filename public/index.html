@@ -8,6 +8,15 @@
   <title>ASCA — 情景 · 小游戏 · 小工具</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./index.css">
+  <style>
+    #scene-grid .art-chat { display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 26px; color: #f6f4e9; background-color: #29483b; background-image: linear-gradient(#c6d2b809 1px, transparent 1px), linear-gradient(90deg, #c6d2b809 1px, transparent 1px); background-size: 18px 18px; }
+    #scene-grid .art-chat strong { font-family: "Songti SC", "STSong", serif; font-size: 30px; font-weight: 400; letter-spacing: 3px; }
+    #scene-grid .art-chat span { color: #d2decc; font-size: 12px; letter-spacing: 1px; }
+    #scene-grid .card p { font-size: 16px; line-height: 1.8; }
+    #scene-grid .go { font-size: 14px; }
+    #scene-grid .card:focus-visible { outline: 3px solid #315c4b; outline-offset: 4px; }
+    @media (prefers-reduced-motion: reduce) { #scene-grid .card { transition: none; } #scene-grid .card:hover { transform: none; } }
+  </style>
 </head>
 <body>
   <header class="top">
@@ -27,16 +36,25 @@
     <section aria-labelledby="scenes-title">
       <div class="sec-head">
         <h2 id="scenes-title">情景体验</h2>
-        <span class="count" id="scene-count">1 个</span>
+        <span class="count" id="scene-count">2 个入口 · 1 个情景</span>
       </div>
       <div class="grid" id="scene-grid">
+        <a class="card" href="./scenes/care-home/chat.html">
+          <div class="card-art art-chat" aria-hidden="true"><span>ANONYMOUS / AFTER HOURS</span><strong>夜半树洞</strong><span>一条来自林间听风的私信</span></div>
+          <div class="card-body">
+            <div class="card-meta"><span class="pill">推荐 · 聊天序章</span><span class="num">01</span></div>
+            <h3>夜半树洞 · 匿名聊天室</h3>
+            <p>先和林间听风聊几句，再循着对方分享的官网，走进梅麓疗养院。</p>
+            <span class="go">从聊天室开始 →</span>
+          </div>
+        </a>
         <a class="card" href="./scenes/care-home/">
           <div class="card-art art-care"></div>
           <div class="card-body">
-            <div class="card-meta"><span class="pill">滚动叙事</span><span class="num">01</span></div>
+            <div class="card-meta"><span class="pill">滚动叙事 · 医院直达</span><span class="num">02</span></div>
             <h3>梅麓疗养院</h3>
-            <p>一家园林式疗养院，从明亮的花园开始，越往下越不对劲。</p>
-            <span class="go">进入 →</span>
+            <p>一家园林式疗养院，从明亮的花园开始，越往下越不对劲。也可跳过聊天，直接进入。</p>
+            <span class="go">直接进入疗养院 →</span>
           </div>
         </a>
       </div>

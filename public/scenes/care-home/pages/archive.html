@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f5">
+  <meta name="description" content="梅麓疗养院院内档案：检索院史、访客登记与护理公示，核验调查记录与夜间交班。虚构互动体验。">
+  <title>院内档案 · 公开记录检索 | 梅麓疗养院</title>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../media/building.jpg" as="image">
+  <link rel="preload" href="../assets/new/clue-letter.svg" as="image" type="image/svg+xml">
+  <link rel="preload" href="../assets/new/clue-parchment.jpg" as="image" type="image/jpeg">
+  <link rel="stylesheet" href="../styles.css?v=20261129-mpa">
+  <script src="../shared-ui.js?v=20261129-mpa" defer></script>
+  <script src="../shared-state.js?v=20261129-mpa" defer></script>
+  <script src="../ambience.js?v=20261129-mpa" defer></script>
+  <script src="../game-core.js?v=20261129-mpa" defer></script>
+  <script src="../app.js?v=20261129-mpa" defer></script>
+</head>
+<body data-page="archive" data-stage="0" data-game="20261128">
+  <a class="skip-link" href="#main">跳至正文</a>
+  <div class="reading-progress" aria-hidden="true"><span></span></div>
+
+  <div class="utility"><div class="header-width"><span><b>MEILU CARE</b> 园林式疗养院 · 城郊半山</span><span id="visitor-status" role="status" aria-live="polite">访客记录：待核验</span><span>半山院区 · 0571 8800 3366</span></div></div>
+  <header class="masthead">
+    <div class="header-width">
+      <a href="../index.html" class="mark" aria-label="梅麓疗养院首页" target="_blank" rel="noopener"><span class="mark-sign"><svg><use href="#i-leaf"/></svg></span><span class="mark-word"><strong>梅麓疗养院</strong><span>MEILU CARE · SINCE 1998</span></span></a>
+      <nav class="nav" aria-label="主导航"><a href="../index.html" target="_blank" rel="noopener">首页</a><a href="care.html" target="_blank" rel="noopener">日常照护</a><a href="about.html" target="_blank" rel="noopener">关于梅麓</a><a href="letters.html" target="_blank" rel="noopener">家属来信</a><a href="archive.html" aria-current="page" target="_blank" rel="noopener">院内档案</a></nav>
+      <div class="head-side"><button class="quiet-link header-sound" type="button" data-sound-toggle aria-pressed="false" aria-label="开启院区环境音"><svg aria-hidden="true"><use href="#i-sound"/></svg><span data-sound-label>开启音效</span></button><span class="head-phone">0571 8800 3366</span><button class="btn btn-leaf intake-trigger" type="button">预约参观<svg><use href="#i-up-right"/></svg></button></div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-heading section-width" aria-labelledby="page-title">
+      <div class="page-toolbar"><nav class="breadcrumbs" aria-label="面包屑"><a href="../index.html" target="_blank" rel="noopener">首页</a><span aria-hidden="true">/</span><span aria-current="page">院内档案</span></nav><button class="quiet-link page-close" type="button" data-close-page>关闭分页<svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <p class="kicker">PUBLIC RECORDS / MEILU</p>
+      <h1 id="page-title">院内档案</h1>
+      <p class="page-lede">院史、访客登记与护理公示集中查阅。输入关键词检索公开记录，并在完成调查后核验夜间交班。</p>
+    </section>
+
+<section class="search-archive section-width" id="search-archive" aria-labelledby="archive-search-title">
+      <div class="archive-heading"><p class="kicker">PUBLIC RECORD SEARCH · 院史开放档案</p><h2 id="archive-search-title">查一条公开记录。</h2><p>输入关键词，或打开一份已编目的档案。检索结果来自院史、访客登记与护理公示。</p></div>
+      <form id="archive-search-form" role="search"><label for="archive-query">档案关键词</label><div class="archive-search-row"><input id="archive-query" name="q" type="search" autocomplete="off" placeholder="例如：1971、0333、营养配餐" aria-describedby="archive-search-help"><button class="btn btn-leaf" type="submit">检索档案</button></div><small id="archive-search-help">也可选择常用档案关键词。</small></form>
+      <div class="archive-search-terms" aria-label="常用搜索词"><button type="button" data-search-term="24小时护理">24 小时护理</button><button type="button" data-search-term="营养配餐">营养配餐</button><button type="button" data-search-term="15分钟林荫道">15 分钟林荫道</button><button type="button" data-search-term="0333号房">0333 号房</button><button type="button" data-search-term="出院办理流程">出院办理流程</button><button type="button" data-search-term="1971旧址档案">1971 旧址档案</button></div>
+      <article hidden id="archive-result" aria-live="polite" aria-atomic="true"><div class="archive-result-copy"><p class="kicker">RECORD SEARCH / READY</p><h3 id="archive-result-title">等待检索</h3><p id="archive-result-copy">选择一个关键词，查看对应的公开档案摘要。</p></div><figure class="asset-photo archive-image-wrap"><img id="archive-result-image" src="../assets/new/archive-files.jpg" width="1600" height="900" loading="lazy" alt="梅麓院史档案的纸本记录"><figcaption class="asset-code" id="archive-image-code">院史资料 · ML-ARCHIVE</figcaption></figure><svg class="archive-seal" viewBox="0 0 120 120" role="img" aria-label="梅麓档案核验印章"><circle cx="60" cy="60" r="51" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="60" cy="60" r="43" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M28 47h64M28 74h64" fill="none" stroke="currentColor" stroke-width="2"/><text x="60" y="42" text-anchor="middle" font-size="10" fill="currentColor">梅麓档案核验</text><text x="60" y="67" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor">已调阅</text><text x="60" y="91" text-anchor="middle" font-size="8" fill="currentColor">MEILU / 1971</text></svg></article>
+      <template id="archive-library">
+        <article data-record="24小时护理"><h3>《梅麓护理部夜间巡视规范（修订版）》</h3><p>主楼长者区实行每 2 小时一次常规体温与呼吸监测。B 区独立小楼因属静养特护区，20:00 后由单名夜班专员值守。注意：巡视员仅在走廊窗口确认室内灯火，严禁擅自推门或替长者反锁房门。</p></article>
+        <article data-record="营养配餐"><h3>《二十四节气膳食及晚间安神饮执行标准》</h3><p>每日三餐两点由营养师定制。每晚 20:30 随夜宵统一配送一杯“梅麓草本安神合剂”（琥珀色无标签玻璃杯盛装）。该饮品有助于缓解长者对过往家庭琐事的焦虑情绪，连续饮用三个月以上者，夜间梦游与哭闹率下降 98%。</p><img src="../assets/new/herbal-cup.jpg" width="1600" height="900" alt="琥珀色安神饮的玻璃茶杯，作为晚间膳食公示的资料配图"></article>
+        <article data-record="15分钟林荫道"><h3>《城郊半山交通与步行路线说明》</h3><p>从红砖主楼南侧穿过玫瑰藤架，沿青石板林荫小路向山下步行，正常步速约 15 分钟即可抵达接驳站。注：每天上午 10:00 树影最宜散步；17:00 日落起雾后，林荫道铁门自动落锁，请勿尝试夜间步行下山。</p></article>
+        <article data-record="0333号房"><h3>《B 区 0333 号特护观察室备忘录》</h3><p>B 区小楼单层共设 12 间标准客房，编号 0301 至 0312。档案系统中频繁出现的“0333 号房”并不在建筑平面图内，该编号仅用于登记“无陪同家属、自愿预约短期试住的临时访客”。</p></article>
+        <article data-record="出院办理流程"><h3>《离院与转院手续办理须知》</h3><p>自 2018 年 4 月起，本院响应“终身康养陪伴”倡议，原一楼大厅“出院结算窗口”已正式改造为桂花茶歇区。凡签署《参观/试住预约单》并领取房卡者，均视为同意进入长期静养周期，不再单独办理离院手续。</p></article>
+        <article data-record="1971旧址档案"><h3>【机密残卷】原省立第三外科疗养所移交清单（1971.09）</h3><p>1971 年秋，山坡旧楼因“违规开展记忆剥离与神经阻断实验”被勒令永久封存。主刀医师（工牌编号 007）拒不交回钥匙与白大褂，其工牌于当年 9 月 14 日作废注销。1998 年梅麓疗养院在原址北侧新建主楼时，施工队发现通往 B 区地下室的走廊无法被水泥封死。</p><img src="../assets/new/archive-files.jpg" width="1600" height="900" alt="【机密残卷】原省立第三外科疗养所移交清单（1971.09）的资料配图"></article>
+      </template>
+    </section>
+
+<section class="archive-room section-width" id="archive-room" aria-labelledby="archive-room-title"><p class="kicker">RECORDS &amp; NIGHT DUTY / 院内档案</p><h2 id="archive-room-title">档案核验与夜间交班</h2><div class="archive-room-links"><a class="quiet-link" href="#search-archive">检索公开记录<svg aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="quiet-link" href="about.html#journal-desk" target="_blank" rel="noopener">查阅院史与日志<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div><div class="investigation-gate" data-second-day hidden><p id="investigation-status" role="status" aria-live="polite">记录核验：尚未完成，请先查阅档案、来信与值班日志。</p><a class="btn" id="second-night-enter" href="night.html" data-gate="final" aria-disabled="true" aria-describedby="investigation-status" target="_blank" rel="noopener">时间已至 04:29 · 接通 B 区夜间监控室 →</a></div></section>
+    <nav class="page-bottom-nav section-width" aria-label="频道底部导览"><a href="../index.html" target="_blank" rel="noopener"><span>返回首页</span><strong>梅麓疗养院</strong></a><a href="letters.html" target="_blank" rel="noopener"><span>继续查阅</span><strong>家属来信<svg aria-hidden="true"><use href="#i-arrow"/></svg></strong></a></nav>
+  </main>
+
+  <div id="game-ui"></div>
+
+  <footer class="site-credits section-width"><nav class="footer-nav" aria-label="页脚导航"><a href="../index.html" target="_blank" rel="noopener">首页</a><a href="care.html" target="_blank" rel="noopener">日常照护</a><a href="about.html" target="_blank" rel="noopener">关于梅麓</a><a href="letters.html" target="_blank" rel="noopener">家属来信</a><a href="archive.html" aria-current="page" target="_blank" rel="noopener">院内档案</a></nav><a class="return-chat" href="../chat.html" target="_blank" rel="noopener">← 返回聊天室</a><small>原创虚构互动体验 · 照片取自 Wikimedia Commons，作者、来源与逐项许可见<a href="../assets/new/README.md" target="_blank" rel="noopener">影像来源记录</a>；环境音来源与 CC0 许可见<a href="../assets/audio/sources.json" target="_blank" rel="noopener">音频来源记录</a>。照片所摄地点与故事机构无关。</small></footer>
+  <noscript><div class="noscript">请开启 JavaScript。本页面为虚构作品，不提供医疗服务。</div></noscript>
+</body>
+</html>

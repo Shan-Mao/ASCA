@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0f0e">
+  <meta name="description" content="梅麓 B 区夜间值守：02:00 首次交班、四路监控核验、0333 查房挑战与天亮前的三种结局。虚构互动体验。">
+  <title>B 区夜间值守 · 04:33 | 梅麓疗养院</title>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../media/building.jpg" as="image">
+  <link rel="preload" href="../assets/new/clue-letter.svg" as="image" type="image/svg+xml">
+  <link rel="preload" href="../assets/new/clue-parchment.jpg" as="image" type="image/jpeg">
+  <link rel="stylesheet" href="../styles.css?v=20261129-mpa">
+  <script src="../shared-ui.js?v=20261129-mpa" defer></script>
+  <script src="../shared-state.js?v=20261129-mpa" defer></script>
+  <script src="../ambience.js?v=20261129-mpa" defer></script>
+  <script src="../game-core.js?v=20261129-mpa" defer></script>
+  <script src="../app.js?v=20261129-mpa" defer></script>
+</head>
+<body data-page="night" data-stage="0" data-game="20261128" data-night="true">
+  <a class="skip-link" href="#main">跳至正文</a>
+  <div class="reading-progress" aria-hidden="true"><span></span></div>
+
+  <div class="utility"><div class="header-width"><span><b>MEILU CARE</b> 园林式疗养院 · 城郊半山</span><span id="visitor-status" role="status" aria-live="polite">访客记录：待核验</span><span>半山院区 · 0571 8800 3366</span></div></div>
+  <header class="masthead">
+    <div class="header-width">
+      <a href="../index.html" class="mark" aria-label="梅麓疗养院首页" target="_blank" rel="noopener"><span class="mark-sign"><svg><use href="#i-leaf"/></svg></span><span class="mark-word"><strong>梅麓疗养院</strong><span>MEILU CARE · SINCE 1998</span></span></a>
+      <nav class="nav" aria-label="主导航"><a href="../index.html" target="_blank" rel="noopener">首页</a><a href="care.html" target="_blank" rel="noopener">日常照护</a><a href="about.html" target="_blank" rel="noopener">关于梅麓</a><a href="letters.html" target="_blank" rel="noopener">家属来信</a><a href="archive.html" target="_blank" rel="noopener">院内档案</a></nav>
+      <div class="head-side"><button class="quiet-link header-sound" type="button" data-sound-toggle aria-pressed="false" aria-label="开启院区环境音"><svg aria-hidden="true"><use href="#i-sound"/></svg><span data-sound-label>开启音效</span></button><span class="head-phone">0571 8800 3366</span><button class="btn btn-leaf intake-trigger" type="button">预约参观<svg><use href="#i-up-right"/></svg></button></div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-heading section-width" aria-labelledby="page-title">
+      <div class="page-toolbar"><nav class="breadcrumbs" aria-label="面包屑"><a href="../index.html" target="_blank" rel="noopener">首页</a><span aria-hidden="true">/</span><span aria-current="page">夜间值守</span></nav><button class="quiet-link page-close" type="button" data-close-page>关闭分页<svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <p class="kicker">NIGHT DUTY / ROOM 0333</p>
+      <h1 id="page-title">B 区夜间值守</h1>
+      <p class="page-lede">首次交班、院区监控与本轮巡房记录。</p>
+    </section>
+
+    <section class="night-entry section-width" id="night-entry" aria-labelledby="night-entry-title"><p class="kicker">NIGHT ACCESS / 0333</p><h2 id="night-entry-title">先核验交班，再进入夜间病区。</h2><p>本页用于首次值守教程、夜间监控与恢复本轮值守。首次值守请从家属来信页进入；第二夜夜间交班请到院内档案页核验。</p><p id="night-access-status" role="status" aria-live="polite">正在核验访客记录与夜间访问权限。</p><div class="night-entry-actions"><button class="btn btn-leaf" id="night-begin" type="button" disabled>开始 / 恢复夜间值守</button><a class="quiet-link" id="night-return" href="letters.html" hidden target="_blank" rel="noopener">返回家属来信，继续查阅<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div></section>
+
+<section class="observation" id="observation" aria-labelledby="observation-title" data-chapter="4" hidden><div class="section-width">
+      <p class="kicker"><span class="obs-live"><span class="rec-dot"></span> THEATRE FEED / LIVE</span></p>
+      <div class="sec-head"><h2 id="observation-title">院区监控，<br>只在夜里开启。</h2><p class="obs-note">B 区小楼 · 04:29—04:33<br><small>监控记录：待核验</small></p></div>
+      <div class="cam-grid">
+        <figure class="cam cam-1"><div class="cam-frame"><img src="../media/theatre.jpg" alt="监控一：关闭状态的一楼走廊"><div class="cam-grain"></div><span class="cam-time">04:29:41</span><span class="cam-id">CAM 01 / HALL</span></div><figcaption class="cam-bar"><span class="rec">● REC</span><span>一楼走廊</span><b>无人</b><button class="cam-open" type="button" data-camera="1" aria-label="查看 CAM 01 一楼走廊">查看</button></figcaption></figure>
+        <figure class="cam cam-2"><div class="cam-frame"><img src="../media/recovery.jpg" alt="监控二：登记零人的三号房，空床上有两处凹陷"><div class="cam-grain"></div><span class="cam-time">04:31:07</span><span class="cam-id">CAM 02 / ROOM</span></div><figcaption class="cam-bar"><span class="rec">● REC</span><span>三号房</span><b class="warn">床上有 2 处凹陷</b><button class="cam-open" type="button" data-camera="2" aria-label="查看 CAM 02 三号房">查看</button></figcaption></figure>
+        <figure class="cam cam-3"><div class="cam-frame"><img src="../media/procedure.jpg" alt="监控三：三号房门前出现一个人影"><div class="cam-grain"></div><span class="cam-time">04:32:12</span><span class="cam-id">CAM 03 / DOOR</span></div><figcaption class="cam-bar"><span class="rec">● REC</span><span>三号房门</span><b class="warn">他刚站定</b><button class="cam-open" type="button" data-camera="3" aria-label="查看 CAM 03 三号房门">查看</button></figcaption></figure>
+        <figure class="cam cam-4"><div class="cam-frame"><img src="../media/surgeon-close.jpg" alt="监控四：一个人影贴近镜头"><div class="cam-grain"></div><span class="cam-flag">IDENTITY: UNKNOWN</span><span class="cam-time">04:33:00</span><span class="cam-id">CAM 04 / HALL</span></div><figcaption class="cam-bar"><span class="rec">● REC</span><span>三号房门旁</span><b class="warn">你正在被看着</b><button class="cam-open" type="button" data-camera="4" aria-label="查看 CAM 04 三号房门旁">查看</button></figcaption></figure>
+      </div>
+      <div id="camera-view" class="camera-view" hidden><div class="camera-view-head"><h3 id="camera-title">CAM 01 / 一楼走廊</h3><button id="camera-close" type="button">关闭监控画面</button></div><div id="camera-qte" hidden role="alert">立刻切换摄像头或关闭画面 · <strong id="qte-countdown" aria-live="off">2.5</strong> 秒</div><img id="camera-image" src="../media/theatre.jpg" alt=""><p id="camera-description">监控画面载入中。</p></div>
+      <p id="camera-status" role="status">已检查 0/4 路监控</p>
+      <button id="start-round" class="btn" type="button" disabled>返回 0333，开始查房</button>
+      <div class="obs-log" aria-label="院区监控记录"><div class="obs-log-head"><span>CAMPUS LOG / 04:33</span><span>值班：王护士</span></div><p><time>04:29</time>一楼走廊无人。门灯正常。</p><p><time>04:31</time>三号房床上有两处凹陷。登记入住人数：0。</p><p><time>04:32</time>三号房门前出现一名穿白大褂的人。今晚排班表上没有这个人。</p><p class="alert"><time>04:33</time>该员工的工牌在 1971 年已注销。</p><p class="alert"><time>04:33</time>他正看向镜头。请不要与他对视。</p></div>
+      <p class="obs-close">他已经站在那里很久了。<strong>现在，他正向你的房间走来。</strong><span>请保持安静，不要开门。</span></p>
+    </div></section>
+
+<section class="descent" id="descent" aria-label="B 区夜间病区 · 巡房时间" data-chapter="5" hidden tabindex="-1"><div class="descent-sticky">
+      <img class="theatre-bg" src="../media/theatre.jpg" width="1600" height="1089" loading="lazy" alt="夜间的 B 区小楼，走廊灯亮着，尽头是一扇开着的门">
+      <div class="vignette"></div><div class="film-bars" aria-hidden="true"></div>
+      <div class="hud-top"><span><span class="rec-dot"></span> LIVE <span class="hud-time">04:33:00</span></span><span>MEILU CARE / B WING / ROOM 0333</span></div>
+      <div class="lamp-glow" aria-hidden="true"></div>
+      <div class="opening"><p class="over">你已进入 B 区夜间病区</p><h2>这一层，只住着一个人。</h2><p class="sub">走廊尽头的灯，一直亮着。</p></div>
+      <div class="call-red" aria-hidden="true"></div>
+      <div class="surgeon-stage" aria-hidden="true"><img src="../media/surgeon.jpg" width="1400" height="2100" alt=""></div>
+      <div class="surgeon-side" aria-hidden="true"><img src="../media/surgeon.jpg" width="1400" height="2100" alt=""></div>
+      <div class="warning"><span class="over">请保持安静。请保持安静。请保持安静。</span><h2 data-text="别让他查完 — 立刻松手，不要动！">别让他查完 — 立刻松手，不要动！</h2><p class="last">你还没有被找到。</p></div>
+      <div class="finale"><p>「现在，开始查房吧。」</p><span>他不需要你的同意。</span></div>
+      <div class="blink" aria-hidden="true"><img src="../media/surgeon-close.jpg" alt=""></div>
+      <div class="allclear" aria-hidden="true"><p>巡房结束。</p><span>一切正常。</span><b>ROUND COMPLETE / 04:33</b><button id="round-complete-continue" type="button" hidden>脚步声远去了，推开 0333 号房门 →<svg aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
+      <div class="caught" aria-hidden="true"><p>你 已 经 醒 着 了。</p></div>
+      <div class="hesitate" aria-hidden="true"><span>你没有继续往下滚。</span><p>他敲门了。</p></div>
+      <div class="jump" aria-hidden="true"><div class="jump-frame"><img src="../media/surgeon-close.jpg" alt=""></div><p>现 在 你 已 经 在 房 里 了。</p></div>
+      <div class="flash" aria-hidden="true"></div>
+      <div class="survival-ui"><p id="round-status" role="status">准备好后开始值守</p><div id="breath-meter" role="progressbar" aria-label="屏息进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="breath-fill"></span></div><span id="breath-value">0%</span><button id="round-hold" type="button">按住缓慢前进 · 红灯松手</button><button id="round-pause" type="button">暂停值守</button><button id="round-resume" type="button" hidden>继续值守</button><button id="round-exit" type="button" data-exit>安全返回院外</button></div>
+      <div id="retry-panel" hidden><h3>本轮值守结束</h3><p id="death-reason"></p><button id="retry-round" type="button">重新值守</button><button id="leave-round" type="button">返回值班台</button></div>
+      <div class="hud-bottom"><span class="hud-instruction">按住缓慢前进；红灯亮起时松手。</span><span class="hud-count">B 区 0333</span><span>1998 — FOREVER</span></div>
+      <div class="scan" aria-hidden="true"></div>
+    </div></section>
+
+<section class="epilogue" id="epilogue" hidden tabindex="-1" aria-labelledby="ending-title">
+      <span class="mark"><span class="mark-sign"><svg><use href="#i-scalpel"/></svg></span><span class="mark-word"><strong>梅麓疗养院</strong><span>MEILU CARE · SINCE 1998</span></span></span>
+      <p class="epilogue-eyebrow">FINAL RECORD / ROOM 0333</p>
+      <h2 id="ending-title">天亮前的最后抉择</h2>
+      <p id="ending-copy">凌晨 04:33 的记录仍留在值班台。你可以继续留在梅麓，也可以从南侧玫瑰园离开。</p>
+      <figure class="asset-photo archive-files-figure" data-ending-c="" hidden><img src="../assets/new/archive-files.jpg" width="1600" height="900" loading="lazy" alt="1971 年封存的档案、注销工牌与夜班交接单"><figcaption class="asset-code">FINAL ARCHIVE · 1971 / B-007</figcaption></figure>
+      <section class="ending-status" aria-labelledby="ending-status-title">
+        <div class="ending-status-head"><span class="ending-status-mark" aria-hidden="true">0333</span><div><h3 id="ending-status-title">0333 室访客状态单</h3><p>本轮巡房记录 · 天亮前待确认</p></div></div>
+        <p class="ending-registration">登记状态：<strong id="ending-registration">未登记的临时访客</strong></p>
+        <p class="ending-clues">已掌握的异常线索：<strong id="ending-clues">0 / 18 条</strong></p>
+      </section>
+      <p id="ending-requirement">完成监控检查与本轮值守后，可查看结局条件。</p>
+      <div id="ending-choice-group" class="ending-choice-group" role="group" aria-label="选择结局">
+        <article class="ending-choice ending-choice-a"><span class="ending-choice-label">A · 留院</span><button id="ending-a" type="button" aria-describedby="ending-a-note">顺从安排，回到房间等待天亮</button><p id="ending-a-note">接受梅麓疗养院的 24 小时照护，把沉重的日子彻底放下。</p></article>
+        <article class="ending-choice ending-choice-b"><span class="ending-choice-label">B · 离院</span><button id="ending-b" type="button" class="is-locked" aria-disabled="true" title="条件尚未满足" aria-describedby="ending-b-note">不锁门，趁夜色穿过南侧玫瑰园跑向林荫道</button><p id="ending-b-note">[条件未满足：你已被登记在册，或尚未知晓夜间门锁的秘密]</p></article>
+        <article class="ending-choice ending-choice-c"><span class="ending-choice-label">C · 手术刀档案</span><button id="archive-trigger" type="button" class="is-locked" aria-disabled="true" title="档案尚未解密" aria-describedby="ending-c-note"><svg aria-hidden="true"><use href="#i-scalpel"/></svg>查看工牌背后的 1971 年原始档案</button><p id="ending-c-note">[档案已加密：尚有未查明的院史或来信线索]</p></article>
+      </div>
+      <p id="ending-unlocks">已解锁结局 0/3</p>
+      <button id="new-visit" type="button">清除访客缓存（重置本局）</button>
+      <button class="return" type="button" data-exit>安全离开体验<svg><use href="#i-up-right"/></svg></button>
+      <small>原创虚构互动体验。机构、医生与病例均不存在。<br>不提供医疗服务，不收集个人信息，也不构成任何医疗建议。</small>
+    </section>
+
+<dialog id="ending-cinema" class="ending-cinema" aria-labelledby="cinema-heading">
+      <div class="cinema-shell">
+        <header class="cinema-header"><div><span class="cinema-overline">MEILU CARE · FINAL RECORD</span><h2 id="cinema-heading">天亮前的最后抉择</h2></div><div class="cinema-controls"><button id="cinema-skip" type="button">跳过演出，查看结局</button><button type="button" data-sound-toggle aria-pressed="false" aria-label="开启演出音效"><svg aria-hidden="true"><use href="#i-sound"/></svg><span data-sound-label>开启音效</span></button></div></header>
+        <div id="cinema-lines" class="cinema-lines" aria-hidden="true"></div>
+        <p id="cinema-announcement" class="visually-hidden" role="status" aria-live="polite"></p>
+        <section id="cinema-card" class="cinema-card" hidden aria-labelledby="cinema-result-title">
+          <p class="cinema-card-overline">0333 · FINAL ENTRY</p><h3 id="cinema-result-title">结局已归档</h3><p id="cinema-result-copy"></p><p id="cinema-unlocks" class="cinema-unlocks">已解锁结局</p>
+          <div class="ending-badges" role="group" aria-label="已解锁结局图鉴"><span data-ending-badge="A" aria-label="尚未解锁结局 A">A</span><span data-ending-badge="B" aria-label="尚未解锁结局 B">B</span><span data-ending-badge="C" aria-label="尚未解锁结局 C">C</span></div>
+          <div class="cinema-card-actions"><button id="cinema-return" type="button">返回院区，查看归档</button><button id="cinema-archive" type="button" hidden>翻阅 1971 年原始档案</button><button id="cinema-replay" type="button">保留记忆，重新回到院门前</button></div>
+        </section>
+        <div class="cinema-progress" aria-hidden="true"><span></span></div>
+      </div>
+    </dialog>
+    <nav class="page-bottom-nav section-width" aria-label="频道底部导览"><a href="../index.html" target="_blank" rel="noopener"><span>返回首页</span><strong>梅麓疗养院</strong></a><a href="letters.html" target="_blank" rel="noopener"><span>下一站</span><strong>返回家属来信<svg aria-hidden="true"><use href="#i-arrow"/></svg></strong></a></nav>
+  </main>
+
+  <div id="game-ui"></div>
+  <dialog id="archive-dialog" class="archive-dialog" aria-labelledby="archive-title"><button id="archive-close" type="button">合上档案</button><p class="kicker">RESTRICTED ARCHIVE / 1971.09</p><h2 id="archive-title">1971 的手术刀</h2><figure class="asset-photo"><img src="../assets/new/archive-files.jpg" width="1600" height="900" loading="lazy" alt="纸本记录、打字机与封存卷宗"><figcaption class="asset-code">机密残卷 · 1971 / 007</figcaption></figure><svg class="cancelled-badge" viewBox="0 0 280 170" role="img" aria-label="1971 年已注销工牌，编号 007"><rect x="5" y="5" width="270" height="160" rx="12" fill="#e4e6da" stroke="#59665c" stroke-width="3"/><path d="M120 16h40" stroke="#59665c" stroke-width="5"/><text x="140" y="48" text-anchor="middle" font-size="15" fill="#172026">省立第三外科疗养所</text><text x="140" y="108" text-anchor="middle" font-size="48" fill="#172026" font-family="monospace">1971 - 007</text><g transform="rotate(-12 140 135)" fill="#9c352e" stroke="#9c352e"><rect x="80" y="116" width="120" height="36" rx="3" fill="none" stroke-width="2"/><text x="140" y="141" text-anchor="middle" font-size="20" stroke="none">已注销</text></g></svg><h3>原省立第三外科疗养所移交清单（1971.09）</h3><p>1971 年秋，山坡旧楼因“违规开展记忆剥离与神经阻断实验”被勒令永久封存。主刀医师（工牌编号 007）拒不交回钥匙与白大褂，其工牌于当年 9 月 14 日作废注销。1998 年梅麓疗养院在原址北侧新建主楼时，施工队发现通往 B 区地下室的走廊无法被水泥封死。</p><h3>0333 · 来访者归档位</h3><p>B 区小楼单层共设 12 间标准客房，编号 0301 至 0312。档案系统中频繁出现的“0333 号房”并不在建筑平面图内，该编号仅用于登记“无陪同家属、自愿预约短期试住的临时访客”。</p><h3>记忆剥离实验 · 原始病历附页</h3><p>所谓的“把日子过得轻一点”，并非一次普通的宣传。每晚统一送来的无标签饮品，使痛苦与姓名一起逐渐模糊。家属将遗忘当作康复，日历却始终停在同一天。陈护士倒掉饮品后，第一次看清了监控里的两个凹陷。</p><p>被注销的并非巡房，而是可以追问巡房者身份的资格。工牌 007 背面的签收栏没有日期；04:33 的脚步从旧楼走入新楼，停在每一扇被反锁的门前。直到今天，夜班排班表仍没有为这个人留出名字。</p><h3>原始交接单上的最后一行</h3><p>“不要替来访者锁门。未锁的门仍通向南侧玫瑰园；反锁之后，门只通向 B 区。”你记下工牌 007，将陈护士的五页日志与六封家属来信放回原处。最后一张病历写着你的房号，签名处却还是空白。</p><button id="archive-download" type="button">下载 1971_007_残缺病历.txt</button><p class="intake-fine">结局 C · 原始档案已解密。本故事中的机构、历史与档案均为虚构。</p></dialog>
+  <footer class="site-credits section-width"><nav class="footer-nav" aria-label="页脚导航"><a href="../index.html" target="_blank" rel="noopener">首页</a><a href="care.html" target="_blank" rel="noopener">日常照护</a><a href="about.html" target="_blank" rel="noopener">关于梅麓</a><a href="letters.html" target="_blank" rel="noopener">家属来信</a><a href="archive.html" target="_blank" rel="noopener">院内档案</a></nav><a class="return-chat" href="../chat.html" target="_blank" rel="noopener">← 返回聊天室</a><small>原创虚构互动体验 · 照片取自 Wikimedia Commons，作者、来源与逐项许可见<a href="../assets/new/README.md" target="_blank" rel="noopener">影像来源记录</a>；环境音来源与 CC0 许可见<a href="../assets/audio/sources.json" target="_blank" rel="noopener">音频来源记录</a>。照片所摄地点与故事机构无关。</small></footer>
+  <noscript><div class="noscript">请开启 JavaScript。本页面为虚构作品，不提供医疗服务。</div></noscript>
+</body>
+</html>

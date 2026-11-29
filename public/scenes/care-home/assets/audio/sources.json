@@ -1,0 +1,158 @@
+[
+  {
+    "spec": "day-garden.mp3",
+    "source": {
+      "title": "Forest Ambience",
+      "artist": "TinyWorlds",
+      "artist_url": "https://opengameart.org/users/tinyworlds",
+      "license": "CC0 1.0 Universal",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page_license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "page_url": "https://opengameart.org/content/forest-ambience",
+      "original_url": "https://opengameart.org/sites/default/files/Forest_Ambience.mp3",
+      "original_filename": "Forest_Ambience.mp3",
+      "original_format": "MP3",
+      "mime": "audio/mpeg"
+    },
+    "checks": {
+      "bytes": 716670,
+      "sha256": "9850aa1d0d5d66bd9c5daf8bb77c6d852e01f2f4de22f283bd5621e8bed13b75",
+      "magic": "ID3v2.4 + MPEG Layer III frame sync",
+      "prefix_hex": "494433040040000000740000000c0120",
+      "first_frame_offset": 126,
+      "first_frame_hex": "fffb9404",
+      "format": "MP3",
+      "content_type": "audio/mpeg",
+      "unmodified_original": true,
+      "verified_on": "2026-11-29"
+    },
+    "http_status": 200,
+    "page_http_status": 200
+  },
+  {
+    "spec": "night-tension.mp3",
+    "source": {
+      "title": "Dream 2 Ambience",
+      "artist": "TokyoGeisha",
+      "artist_url": "https://opengameart.org/users/tokyogeisha",
+      "license": "CC0 1.0 Universal",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page_license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "page_url": "https://opengameart.org/content/dream-2-ambience",
+      "original_url": "https://opengameart.org/sites/default/files/Dream%202%20%28Ambience%29_0.mp3",
+      "original_filename": "Dream 2 (Ambience).mp3",
+      "original_format": "MP3",
+      "mime": "audio/mpeg",
+      "attribution_instructions": "Feel free to use it anyway you want. No credit necessary."
+    },
+    "checks": {
+      "bytes": 2589326,
+      "sha256": "e0e92f82ceb608a2ec340daaa1649a860f5f44216cd0ecbe0219d825449c531a",
+      "magic": "ID3v2.3 + MPEG Layer III frame sync",
+      "prefix_hex": "4944330300000000003b545945520000",
+      "first_frame_offset": 69,
+      "first_frame_hex": "fffaa04c",
+      "format": "MP3",
+      "content_type": "audio/mpeg",
+      "unmodified_original": true,
+      "verified_on": "2026-11-29"
+    },
+    "http_status": 200,
+    "page_http_status": 200
+  },
+  {
+    "spec": "day-garden.ogg",
+    "source": {
+      "title": "Forest Ambience",
+      "artist": "TinyWorlds",
+      "artist_url": "https://opengameart.org/users/tinyworlds",
+      "license": "CC0 1.0 Universal",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page_license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "page_url": "https://opengameart.org/content/forest-ambience",
+      "original_url": "https://opengameart.org/sites/default/files/Forest_Ambience.mp3",
+      "original_filename": "Forest_Ambience.mp3",
+      "original_format": "MP3",
+      "mime": "audio/ogg"
+    },
+    "derived_from": {
+      "spec": "day-garden.mp3",
+      "sha256": "9850aa1d0d5d66bd9c5daf8bb77c6d852e01f2f4de22f283bd5621e8bed13b75"
+    },
+    "transformation": {
+      "tool": "FFmpeg 2022-10-30-git-ed5a438f05",
+      "codec": "libvorbis",
+      "quality": 6,
+      "arguments": [
+        "-map",
+        "0:a:0",
+        "-map_metadata",
+        "-1",
+        "-c:a",
+        "libvorbis",
+        "-q:a",
+        "6"
+      ],
+      "lossless": false,
+      "note": "Decoded the CC0 MP3 and re-encoded it as Ogg Vorbis; this is a lossy derivative, not an extension rename."
+    },
+    "checks": {
+      "bytes": 873556,
+      "sha256": "00a591f179c9285e777101b695d61773472fa8891dc28fc4d36d22e7ac8e34c7",
+      "magic": "OggS + Vorbis identification header",
+      "prefix_hex": "4f67675300020000000000000000a2b6",
+      "format": "Ogg Vorbis",
+      "content_type": "audio/ogg",
+      "unmodified_original": false,
+      "verified_on": "2026-11-29"
+    }
+  },
+  {
+    "spec": "night-tension.ogg",
+    "source": {
+      "title": "Dream 2 Ambience",
+      "artist": "TokyoGeisha",
+      "artist_url": "https://opengameart.org/users/tokyogeisha",
+      "license": "CC0 1.0 Universal",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page_license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "page_url": "https://opengameart.org/content/dream-2-ambience",
+      "original_url": "https://opengameart.org/sites/default/files/Dream%202%20%28Ambience%29_0.mp3",
+      "original_filename": "Dream 2 (Ambience).mp3",
+      "original_format": "MP3",
+      "mime": "audio/ogg",
+      "attribution_instructions": "Feel free to use it anyway you want. No credit necessary."
+    },
+    "derived_from": {
+      "spec": "night-tension.mp3",
+      "sha256": "e0e92f82ceb608a2ec340daaa1649a860f5f44216cd0ecbe0219d825449c531a"
+    },
+    "transformation": {
+      "tool": "FFmpeg 2022-10-30-git-ed5a438f05",
+      "codec": "libvorbis",
+      "quality": 6,
+      "arguments": [
+        "-map",
+        "0:a:0",
+        "-map_metadata",
+        "-1",
+        "-c:a",
+        "libvorbis",
+        "-q:a",
+        "6"
+      ],
+      "lossless": false,
+      "note": "Decoded the CC0 MP3 and re-encoded it as Ogg Vorbis; this is a lossy derivative, not an extension rename."
+    },
+    "checks": {
+      "bytes": 2132036,
+      "sha256": "d524c4647aabdafb44bca1991800bc3058bad11f2e4eebe3f8e850affeb3a61b",
+      "magic": "OggS + Vorbis identification header",
+      "prefix_hex": "4f676753000200000000000000000ac6",
+      "format": "Ogg Vorbis",
+      "content_type": "audio/ogg",
+      "unmodified_original": false,
+      "verified_on": "2026-11-29"
+    }
+  }
+]

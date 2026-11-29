@@ -2,89 +2,65 @@
   {
     "spec": "heritage-1971.jpg",
     "source": {
-      "pageid": 9489264,
-      "title": "File:Tewksbury Hospital, Old Administration Building, MA.jpg",
-      "page_url": "https://commons.wikimedia.org/wiki/File:Tewksbury_Hospital,_Old_Administration_Building,_MA.jpg",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Tewksbury_Hospital%2C_Old_Administration_Building%2C_MA.jpg/1920px-Tewksbury_Hospital%2C_Old_Administration_Building%2C_MA.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "original_url": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Tewksbury_Hospital%2C_Old_Administration_Building%2C_MA.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "width": 2048,
-      "height": 1536,
-      "mime": "image/jpeg",
-      "license": "CC BY 3.0",
-      "license_url": "https://creativecommons.org/licenses/by/3.0",
-      "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Faolin42\" title=\"User:Faolin42\">John Phelan</a>",
-      "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
-      "date": "2010-02-15",
-      "description": "Tewksbury Hospital, Old Administration Building, Tewksbury Massachusetts",
-      "score": 0
+      "title": "File:Red-brick building with yellow trim, Saint Petersburg (2026).jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Red-brick_building_with_yellow_trim,_Saint_Petersburg_(2026).jpg",
+      "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/16/Red-brick_building_with_yellow_trim%2C_Saint_Petersburg_%282026%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "artist": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Mkvlevari_Sandrika&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Mkvlevari Sandrika (page does not exist)\">Mkvlevari Sandrika</a>",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Red-brick_building_with_yellow_trim%2C_Saint_Petersburg_%282026%29.jpg/960px-Red-brick_building_with_yellow_trim%2C_Saint_Petersburg_%282026%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "changes": "Cropped and resized to 960 × 720."
     },
+    "http_status": 200,
     "checks": {
-      "bytes": 735219,
-      "width": 1920,
-      "height": 1440,
-      "sha256": "0c44b34e2cc777a82b28bee02462ef63285c45b8c7b03585ba02230dcc0f4e30",
-      "magic": "JPEG SOI/EOI",
-      "format": "JPEG"
-    },
-    "http_status": 200
+      "bytes": 399899,
+      "width": 960,
+      "height": 720,
+      "format": "JPEG",
+      "sha256": "94ddfdb68d95bca55d10c10116ed82a3489a06ca8074e5fa24b1c2988b859922"
+    }
   },
   {
     "spec": "ward-corridor-day.jpg",
     "source": {
-      "pageid": 92230229,
-      "title": "File:Corridor at Mater Private Hospital, Brisbane.jpg",
-      "page_url": "https://commons.wikimedia.org/wiki/File:Corridor_at_Mater_Private_Hospital,_Brisbane.jpg",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Corridor_at_Mater_Private_Hospital%2C_Brisbane.jpg/1920px-Corridor_at_Mater_Private_Hospital%2C_Brisbane.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "original_url": "https://upload.wikimedia.org/wikipedia/commons/d/db/Corridor_at_Mater_Private_Hospital%2C_Brisbane.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "width": 3733,
-      "height": 2800,
-      "mime": "image/jpeg",
-      "license": "CC BY-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Kgbo\" title=\"User:Kgbo\">Kgbo</a>",
-      "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
-      "date": "2020-07-14 12:00:46",
-      "description": "Corridor at Mater Private Hospital, Brisbane",
-      "score": 0
+      "title": "File:Corridor for Clinical Physiology - NÄL hospital 1.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Corridor_for_Clinical_Physiology_-_N%C3%84L_hospital_1.jpg",
+      "original_url": "https://upload.wikimedia.org/wikipedia/commons/5/57/Corridor_for_Clinical_Physiology_-_N%C3%84L_hospital_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "artist": "<a href=\"//commons.wikimedia.org/wiki/User:W.carter\" title=\"User:W.carter\">W.carter</a>",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Corridor_for_Clinical_Physiology_-_N%C3%84L_hospital_1.jpg/960px-Corridor_for_Clinical_Physiology_-_N%C3%84L_hospital_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "changes": "Cropped and resized to 960 × 540."
     },
+    "http_status": 200,
     "checks": {
-      "bytes": 512475,
-      "width": 1920,
-      "height": 1440,
-      "sha256": "4a091128f55ed2e35608f43ec588f8810c61da223c6b9cb08e991a8a65d21289",
-      "magic": "JPEG SOI/EOI",
-      "format": "JPEG"
-    },
-    "http_status": 200
+      "bytes": 207328,
+      "width": 960,
+      "height": 540,
+      "format": "JPEG",
+      "sha256": "f7d3d49f4b89fe139c093887f49544dbad68064316599516b31341e369dc17b4"
+    }
   },
   {
     "spec": "herbal-cup.jpg",
     "source": {
-      "pageid": 22908530,
-      "title": "File:Lapacho als Tee zubereitet.jpg",
-      "page_url": "https://commons.wikimedia.org/wiki/File:Lapacho_als_Tee_zubereitet.jpg",
-      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Lapacho_als_Tee_zubereitet.jpg/1280px-Lapacho_als_Tee_zubereitet.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Lapacho_als_Tee_zubereitet.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "width": 1920,
-      "height": 1280,
-      "mime": "image/jpeg",
-      "license": "CC BY-SA 3.0",
-      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
-      "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Soultea\" title=\"User:Soultea\">soultea.de</a>/André Helbig",
-      "credit": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
-      "date": "2010-06-21 16:12:01",
-      "description": "Lapacho or Taheebo, a tisane made from the inner bark of Pink Ipê, Tabebuia impetiginosa",
-      "score": 0
+      "title": "File:Sweet Tea in Glass.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Sweet_Tea_in_Glass.jpg",
+      "original_url": "https://upload.wikimedia.org/wikipedia/commons/7/77/Sweet_Tea_in_Glass.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Allthebees\" title=\"User:Allthebees\">Allthebees</a>",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Sweet_Tea_in_Glass.jpg/960px-Sweet_Tea_in_Glass.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "changes": "Cropped and resized to 960 × 640."
     },
+    "http_status": 200,
     "checks": {
-      "bytes": 69880,
-      "width": 1280,
-      "height": 853,
-      "sha256": "533ba59c90876da52563d2cc59a05cc37c2b713e0f7dc6e5432aab5551001719",
-      "magic": "JPEG SOI/EOI",
-      "format": "JPEG"
-    },
-    "http_status": 200
+      "bytes": 244761,
+      "width": 960,
+      "height": 640,
+      "format": "JPEG",
+      "sha256": "efe6b82e4f872df116df88c0a6439931b483db5c10d27fda53d4d80efd5b91f2"
+    }
   },
   {
     "spec": "archive-files.jpg",

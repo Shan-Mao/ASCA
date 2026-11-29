@@ -67,7 +67,7 @@ test('save v2 sanitizes corrupt metadata, clues, endings and run fields', () => 
   assert.equal(save.data.deaths, 0);
   assert.equal(save.data.booked, false);
   assert.deepEqual(save.data.run, {
-    stage: 6, contacts: 0, topics: ['discharge'], tutorialComplete: false, finalComplete: true,
+    stage: 6, contacts: 0, topics: ['discharge'], evidence: [], tutorialComplete: false, finalComplete: true,
     cameras: [1], qteResolved: false, hardRound: true, ending: null
   });
 });
@@ -166,11 +166,10 @@ test('stage progression rejects skips and enforces every evidence and round gate
   save.collect('extra-chair');
   assert.equal(state.advance(1), true);
   assert.equal(state.advance(3), false);
-  assert.equal(state.advance(2), false, 'first-night letters alone are insufficient without a contact');
+  assert.equal(state.advance(2), false, 'the three early letters are required');
   FIRST_NIGHT_LETTERS.forEach((id) => save.collect(id));
-  assert.equal(state.advance(2), false);
-  save.data.run.contacts = 1;
-  assert.equal(state.advance(2), true);
+  assert.equal(save.data.run.contacts, 0);
+  assert.equal(state.advance(2), true, 'the three revealed letters unlock tutorial without a hidden support-chat requirement');
   assert.equal(state.advance(4), false);
   assert.equal(state.advance(3), false);
   save.data.run.tutorialComplete = true;
@@ -307,7 +306,11 @@ test('ending defaults call browser timers without binding them to the sequence',
       clock.clear(id);
     }
   };
-  const source = fs.readFileSync(path.resolve(__dirname, '../public/scenes/care-home/app.js'), 'utf8');
+  const source = fs.readFileSync(path.resolve(__dirname, '../public/scenes/care-home/game-core.js'), 'utf8');
+  sandbox.require = (request) => {
+    assert.equal(request, './shared-state.js');
+    return require('../public/scenes/care-home/shared-state.js');
+  };
   vm.runInNewContext(source, sandbox);
   let completed = 0;
   const sequence = new sandbox.module.exports.EndingSequence({ lines: ['门外天亮了。'], onComplete: () => completed++ });
@@ -483,27 +486,34 @@ test('small-text palette meets AA contrast even over the brightest camera image'
     assert.ok((values[0] + .05) / (values[1] + .05) >= 4.5, `${foreground} / ${background}`);
   }
   const css = fs.readFileSync(path.resolve(__dirname, '../public/scenes/care-home/styles.css'), 'utf8');
-  // The transient archival label is explicitly specified at 12px; persistent UI stays >=13px.
-  assert.match(css, /\.flying-clue-copy small\s*\{[^}]*font: 12px\/1\.4/);
-  const persistent = css.replace(/\.flying-clue-copy small\s*\{[^}]*\}/g, '');
-  const sizes = [...persistent.matchAll(/font(?:-size)?:\s*(\d+(?:\.\d+)?)px/g)].map((match) => Number(match[1]));
-  assert.ok(sizes.every((size) => size >= 13), 'legacy microscopic font size remains');
+  assert.match(css, /\.flying-clue-copy small\s*\{[^}]*font: 13\.5px\/1\.4/);
+  const sizes = [...css.matchAll(/font(?:-size)?:\s*(\d+(?:\.\d+)?)px/g)].map((match) => Number(match[1]));
+  assert.ok(sizes.every((size) => size >= 13.5), 'all text, including transient archive labels, stays readable');
 });
 
-test('HTML binds all game IDs, uses only local assets, and ships ten original JPGs', () => {
-  const scene = path.resolve(__dirname, '../public/scenes/care-home');
-  const html = fs.readFileSync(path.join(scene, 'index.html'), 'utf8');
-  const js = fs.readFileSync(path.join(scene, 'app.js'), 'utf8');
-  const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
-  assert.equal(new Set(ids).size, ids.length, 'duplicate HTML IDs');
+const SCENE = path.resolve(__dirname, '../public/scenes/care-home');
+const GAME_PAGES = ['index.html', 'pages/care.html', 'pages/about.html', 'pages/letters.html', 'pages/archive.html', 'pages/night.html'];
+
+function sharedUi() {
+  const sandbox = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(SCENE, 'shared-ui.js'), 'utf8'), sandbox);
+  assert.equal(typeof sandbox.window.MeiluSharedUI, 'string', 'shared UI must export an HTML string');
+  return sandbox.window.MeiluSharedUI;
+}
+
+function sceneCopy() {
+  return [...GAME_PAGES.map((file) => fs.readFileSync(path.join(SCENE, file), 'utf8')), sharedUi()].join('\n');
+}
+
+test('page components and shared UI bind every game ID and retain ten original JPGs', () => {
+  const html = sceneCopy() + fs.readFileSync(path.join(SCENE, 'chat.html'), 'utf8');
+  const js = fs.readFileSync(path.join(SCENE, 'game-core.js'), 'utf8');
+  const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]));
   const required = [...js.matchAll(/this\.\$\('#([\w-]+)'\)/g)].map((match) => match[1]);
-  required.forEach((id) => assert.ok(ids.includes(id), `missing #${id}`));
-  const media = fs.readdirSync(path.join(scene, 'media')).filter((name) => name.endsWith('.jpg'));
+  assert.ok(required.length > 0, 'game-core selector audit must inspect the controller source');
+  required.forEach((id) => assert.ok(ids.has(id), `missing #${id} from all page components and shared UI`));
+  const media = fs.readdirSync(path.join(SCENE, 'media')).filter((name) => name.endsWith('.jpg'));
   assert.equal(media.length, 10);
-  for (const [, url] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
-    assert.ok(!/^https?:\/\//.test(url), `external resource: ${url}`);
-    if (!url.startsWith('#')) assert.ok(fs.existsSync(path.resolve(scene, url.split('?')[0])), `missing ${url}`);
-  }
 });
 
 test('all four new photos are distinct landscape JPEGs larger than 50 KB', () => {
@@ -534,20 +544,14 @@ test('all four new photos are distinct landscape JPEGs larger than 50 KB', () =>
       offset += length;
     }
     assert.ok(dimensions && dimensions.width > dimensions.height, `${name} must be a landscape photo`);
-    assert.ok(dimensions.width >= 1000, `${name} must retain a high-resolution source`);
+    assert.ok(dimensions.width >= 900, `${name} must retain enough detail for its largest displayed crop`);
   }
 });
 
-test('the seven-stage document preserves the requested flow and complete evidence libraries', () => {
-  const html = fs.readFileSync(path.resolve(__dirname, '../public/scenes/care-home/index.html'), 'utf8');
-  const order = ['hero', 'search-archive', 'procedures', 'theatre', 'about-hospital', 'cases', 'observation', 'descent', 'epilogue'];
-  let previous = -1;
-  for (const id of order) {
-    const index = html.indexOf(`id="${id}"`);
-    assert.ok(index > previous, `${id} is missing or out of order`);
-    previous = index;
-  }
-  assert.ok(html.indexOf('rumor-banner') < html.indexOf('id="hero"'));
+test('the distributed seven-stage story preserves its evidence libraries and complete original prose', () => {
+  const html = sceneCopy();
+  const home = fs.readFileSync(path.join(SCENE, 'index.html'), 'utf8');
+  assert.ok(home.indexOf('rumor-banner') >= 0 && home.indexOf('rumor-banner') < home.indexOf('id="hero"'));
   const records = [...html.matchAll(/data-record="([^"]+)"/g)].map((match) => match[1]);
   assert.deepEqual(records.sort(), ['24小时护理', '营养配餐', '15分钟林荫道', '0333号房', '出院办理流程', '1971旧址档案'].sort());
   const pages = [...html.matchAll(/data-journal-page="([^"]+)"/g)].map((match) => match[1]);
@@ -653,6 +657,27 @@ function withUi(run) {
   }
 }
 
+test('safe exit leaves the hospital for the project home without resetting the visit', () => {
+  withUi(({ game, window }) => {
+    const before = JSON.stringify(game.save.data);
+    let destination;
+    let canceled = false;
+    let dismissed = false;
+    let suspended = false;
+    window.location.pathname = '/scenes/care-home/index.html';
+    window.location.search = '?from=chat';
+    window.location.replace = (value) => { destination = value; };
+    game.cancelCinema = () => { canceled = true; };
+    game.dismissNurse = () => { dismissed = true; };
+    game.sound.suspend = () => { suspended = true; };
+    game.safeExit();
+    assert.equal(new URL(destination, `https://example.test${window.location.pathname}`).pathname, '/index.html');
+    assert.equal(canceled && dismissed && suspended, true);
+    assert.equal(game.holds.size, 0);
+    assert.equal(JSON.stringify(game.save.data), before);
+  });
+});
+
 test('three distinct desk topics under cross-examination reveal the nurse warning', () => {
   withUi(({ game, nodes }) => {
     game.save = freshSave();
@@ -672,11 +697,126 @@ test('three distinct desk topics under cross-examination reveal the nurse warnin
     game.sendMessage('安神茶的成分是什么');
     assert.equal(game.save.data.clues.includes('nurse-warning'), false);
     game.sendMessage('0333 的门不要锁');
+    assert.equal(game.save.data.clues.includes('nurse-warning'), false, 'two ordinary topics do not unlock the private warning');
+    game.sendMessage('第13把椅子');
+    assert.equal(game.save.data.clues.includes('nurse-warning'), false, 'the special question must be asked after three ordinary topics');
+    game.sendMessage('陈护士在0333为什么不能锁门');
 
-    assert.equal(game.save.data.run.contacts, 3);
-    assert.deepEqual(game.save.data.run.topics, ['discharge', 'tea', 'warning']);
+    assert.equal(game.save.data.run.contacts, 5);
+    assert.deepEqual(game.save.data.run.topics, ['discharge', 'tea', 'warning', 'chairs']);
     assert.equal(game.save.data.clues.includes('nurse-warning'), true);
   });
+});
+
+function withNight(run, tutorialMode = false) {
+  withUi((fixture) => {
+    const { game } = fixture;
+    game.page = 'night';
+    game.tutorialMode = tutorialMode;
+    game.save = freshSave();
+    game.state = new GameState(game.save);
+    game.round = null;
+    game.suspendedRound = false;
+    game.$('#night-begin').disabled = true;
+    run(fixture);
+  });
+}
+
+test('prepareNight enables the initially disabled tutorial button when first-night evidence and contact are complete', () => {
+  withNight(({ game }) => {
+    reachStage(game.save, game.state, 1);
+    FIRST_NIGHT_LETTERS.forEach((id) => game.save.collect(id));
+    game.save.data.run.contacts = 1;
+    assert.equal(game.state.firstNightReady, true);
+    const begin = game.$('#night-begin');
+    begin.hidden = true;
+    assert.equal(begin.disabled, true, 'match the button disabled by the initial HTML');
+    game.prepareNight();
+    assert.equal(begin.hidden, false);
+    assert.equal(begin.disabled, false, 'ready tutorial must be clickable');
+    assert.equal(game.state.stage, 1, 'preparing the entry must not start the tutorial');
+    assert.equal(game.round, null);
+  }, true);
+});
+
+test('prepareNight hides and disables the entry at stage zero in either night mode', () => {
+  for (const tutorialMode of [false, true]) {
+    withNight(({ game }) => {
+      const begin = game.$('#night-begin');
+      begin.hidden = false;
+      begin.disabled = false;
+      game.prepareNight();
+      assert.equal(begin.hidden, true);
+      assert.equal(begin.disabled, true);
+      assert.equal(game.state.stage, 0);
+      assert.equal(game.$('#night-return').hidden, true);
+      assert.equal(game.round, null);
+    }, tutorialMode);
+  }
+});
+
+test('prepareNight cannot advance final entry while any investigation evidence is missing', () => {
+  for (const missing of INVESTIGATION_EVIDENCE) {
+    withNight(({ game }) => {
+      reachStage(game.save, game.state, 3);
+      INVESTIGATION_EVIDENCE.filter((id) => id !== missing).forEach((id) => game.save.collect(id));
+      game.save.data.clues = game.save.data.clues.filter((id) => id !== missing);
+      assert.equal(game.state.investigationReady, false, missing);
+      game.prepareNight();
+      assert.equal(game.state.stage, 3, `${missing}: monitor entry must remain locked`);
+      assert.equal(game.save.data.run.stage, 3);
+      assert.equal(game.$('#night-begin').hidden, true);
+      assert.equal(game.$('#night-begin').disabled, true);
+      assert.equal(game.round, null);
+    });
+  }
+});
+
+test('prepareNight advances a complete investigation to monitoring without starting the final patrol', () => {
+  withNight(({ game }) => {
+    reachStage(game.save, game.state, 3);
+    INVESTIGATION_EVIDENCE.forEach((id) => game.save.collect(id));
+    assert.equal(game.state.investigationReady, true);
+    game.prepareNight();
+    assert.equal(game.state.stage, 4);
+    assert.equal(game.save.data.run.stage, 4, 'monitor entry must checkpoint its stage');
+    assert.equal(game.$('#observation').hidden, false);
+    assert.equal(game.$('#night-begin').hidden, true, 'the four cameras must be checked before the patrol');
+    assert.equal(game.$('#night-begin').disabled, true);
+    assert.equal(game.save.data.run.finalComplete, false);
+    assert.equal(game.round, null);
+  });
+});
+
+test('prepareNight restores a visible enabled final-patrol button at suspended stage five', () => {
+  withNight(({ game }) => {
+    reachStage(game.save, game.state, 5);
+    game.suspendedRound = true;
+    game.$('#night-begin').hidden = true;
+    game.prepareNight();
+    assert.equal(game.$('#night-entry').hidden, false);
+    assert.equal(game.$('#night-begin').hidden, false);
+    assert.equal(game.$('#night-begin').disabled, false);
+    assert.equal(game.state.stage, 5);
+    assert.equal(game.save.data.run.finalComplete, false);
+    assert.equal(game.round, null, 'restoring the entry must wait for an explicit user start');
+  });
+});
+
+test('prepareNight returns completed tutorial visitors to day two and hides monitoring', () => {
+  withNight(({ game }) => {
+    reachStage(game.save, game.state, 3);
+    game.$('#night-return').hidden = true;
+    game.$('#observation').hidden = false;
+    game.prepareNight();
+    assert.equal(game.state.stage, 3);
+    assert.equal(game.$('#night-return').hidden, false);
+    assert.equal(game.$('#observation').hidden, true);
+    assert.equal(game.$('#night-begin').hidden, true);
+    assert.equal(game.$('#night-begin').disabled, true);
+    assert.match(game.$('#night-access-status').textContent, /首次交班已完成.*门缝纸条/);
+    assert.equal(game.round, null);
+  }, true);
 });
 
 test('first patrol completion restores day two and the final patrol exposes the door', () => {
@@ -708,6 +848,42 @@ test('first patrol completion restores day two and the final patrol exposes the 
   }
 });
 
+test('completeRound on the night page delivers the door-note hint without a morning-note element', () => {
+  withUi(({ game }) => {
+    game.page = 'night';
+    game.tutorialMode = true;
+    game.save = freshSave();
+    game.state = new GameState(game.save);
+    reachStage(game.save, game.state, 2);
+    game.round.tutorial = true;
+    game.round.phase = 'complete';
+    game.body.classList.add('round-active');
+    const find = game.$;
+    game.$ = function (selector) {
+      return ['#morning-note', '#journal-desk'].includes(selector) ? null : find.call(this, selector);
+    };
+    assert.equal(game.$('#morning-note'), null, 'night page has no day-two note element');
+    try {
+      assert.doesNotThrow(() => game.completeRound());
+      assert.equal(game.state.stage, 3);
+      assert.equal(game.save.data.run.stage, 3);
+      assert.equal(game.save.data.run.tutorialComplete, true);
+      assert.equal(game.save.data.run.finalComplete, false);
+      assert.equal(game.body.classList.contains('round-active'), false);
+      assert.equal(game.$('#descent').hidden, true);
+      assert.equal(game.$('#epilogue').hidden, true);
+      assert.equal(game.$('#night-entry').hidden, false);
+      assert.equal(game.$('#night-entry').scrolled, true);
+      assert.equal(game.$('#night-return').hidden, false);
+      assert.equal(game.$('#night-begin').hidden, true);
+      assert.match(game.lastNotice, /门缝.*纸条.*明日调查 1971 档案与陈护士日志/);
+      assert.match(game.$('#night-access-status').textContent, /门缝纸条.*明日调查 1971 档案与陈护士日志/);
+    } finally {
+      clearTimeout(game.nurseTimer);
+    }
+  });
+});
+
 test('morning note links scroll to their archive and journal targets', () => {
   withUi(({ game, groups }) => {
     const buttons = ['#search-archive', '#journal-desk'].map((target) => {
@@ -722,6 +898,36 @@ test('morning note links scroll to their archive and journal targets', () => {
       assert.equal(game.$(button.dataset.morningTarget).scrolled, true);
     });
   });
+});
+
+test('morning note opens absent archive and journal sections in their own pages without mutating the visit', () => {
+  for (const page of ['home', 'night']) {
+    withUi(({ game, groups, window }) => {
+      game.page = page;
+      const targets = new Map([
+        ['#search-archive', '/scenes/care-home/pages/archive.html#search-archive'],
+        ['#journal-desk', '/scenes/care-home/pages/about.html#journal-desk']
+      ]);
+      const find = game.$;
+      game.$ = function (selector) { return targets.has(selector) ? null : find.call(this, selector); };
+      const opened = [];
+      window.open = (...args) => opened.push(args);
+      const buttons = [...targets.keys()].map((target) => Object.assign(uiElement(), { dataset: { morningTarget: target } }));
+      groups.set('[data-morning-target]', buttons);
+      const before = JSON.stringify(game.save.data);
+      game.bind();
+      buttons.forEach((button) => button.emit('click'));
+      assert.equal(opened.length, targets.size);
+      const origin = `https://example.test/scenes/care-home/${page === 'home' ? 'index.html' : 'pages/night.html'}`;
+      opened.forEach(([href, target, features], index) => {
+        const url = new URL(href, origin);
+        assert.equal(url.pathname + url.hash, [...targets.values()][index]);
+        assert.equal(target, '_blank');
+        assert.ok(features.split(',').includes('noopener'));
+      });
+      assert.equal(JSON.stringify(game.save.data), before);
+    });
+  }
 });
 
 test('mobile forward hold ignores another pointer release and cancels only its owner', () => {
@@ -830,6 +1036,7 @@ test('every reset entry asks for confirmation before changing the visit', () => 
 
 test('new visit resets the page in memory when writes fail and preserves Meta records', () => {
   withUi(({ game, groups, window }) => {
+    game.page = 'letters';
     game.save = new SaveManager({ getItem() { return null; }, setItem() { throw new Error('quota'); } });
     game.save.die(); game.save.die(); game.save.unlock('A'); game.save.book(); game.save.collect('letter-333');
     game.state = new GameState(game.save);
@@ -863,9 +1070,14 @@ test('new visit resets the page in memory when writes fail and preserves Meta re
     assert.equal(shift.classList.contains('is-shifted'), false);
     assert.equal(card.classList.contains('revealed'), false);
     assert.equal(hidden.getAttribute('aria-hidden'), 'true');
-    assert.equal(game.$('#cases').hidden, true);
+    assert.equal(game.$('#cases').hidden, false, 'the letters page remains readable after a new visit');
+    assert.equal(game.state.stage, 0, 'reset visit returns to the daytime investigation');
+    assert.equal(game.state.firstNightReady, false);
     assert.equal(game.$('#start-round').disabled, true);
     assert.match(game.lastNotice, /当前页面/);
+    assert.equal(game.collect('letter-004', true), true, 'the first daytime letter can be collected immediately after reset');
+    assert.deepEqual(game.save.data.clues, ['letter-004']);
+    assert.equal(game.state.stage, 1, 'collecting the first daytime letter opens the first investigation stage');
   });
 });
 

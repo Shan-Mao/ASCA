@@ -1,0 +1,102 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { SaveManager, SharedSaveManager, GameState, MeiluGame, CLUES, EVIDENCE } = require('../public/scenes/care-home/game-core.js');
+const { validCode, decodedCode } = require('../public/scenes/care-home/external.js');
+const { CHANNELS, STICKERS } = require('../public/scenes/care-home/chat.js');
+const scene = path.resolve(__dirname, '../public/scenes/care-home');
+
+class Storage {
+  values = new Map();
+  get length() { return this.values.size; }
+  key(index) { return [...this.values.keys()][index] ?? null; }
+  getItem(key) { return this.values.get(key) ?? null; }
+  setItem(key, value) { this.values.set(key, String(value)); }
+}
+
+function controller(save) {
+  return Object.assign(Object.create(MeiluGame.prototype), {
+    save, state: new GameState(save), flights: [],
+    flyClue(id, origin, title) { this.flights.push({ id, origin, title }); },
+    renderDesk() {}, renderMeta() {}, checkEvidence() {}, notice() {}
+  });
+}
+
+test('external and chat evidence joins across tabs without expanding the eighteen canonical slots', () => {
+  const previous = global.window;
+  global.window = { dispatchEvent() {} };
+  try {
+    const storage = new Storage();
+    const first = controller(new SharedSaveManager(storage));
+    const second = controller(new SharedSaveManager(storage));
+    assert.equal(first.collectEvidence('chat-rumor'), true);
+    assert.equal(second.collectEvidence('forum-history'), true);
+    assert.equal(second.collectEvidence('staff-pharmacy'), true);
+    first.save.refresh();
+    assert.deepEqual(first.save.data.clues, ['archive-1971', 'nutrition-record']);
+    assert.deepEqual(first.save.data.run.evidence, ['chat-rumor', 'forum-history', 'staff-pharmacy']);
+    assert.equal(first.collectEvidence('forum-history'), false, 'a duplicate source does not replay its flight');
+    assert.equal(first.flights.length, 1);
+    assert.equal(second.flights[0].title, EVIDENCE['forum-history'].title);
+    assert.equal(Object.keys(CLUES).length, 18);
+    assert.equal(first.state.canArchive, false);
+    const restored = new SharedSaveManager(storage);
+    assert.deepEqual(restored.data.run.evidence, first.save.data.run.evidence);
+    restored.newVisit(); first.save.refresh();
+    assert.deepEqual(first.save.data.run.evidence, []);
+    assert.deepEqual(first.save.data.clues, []);
+  } finally { if (previous === undefined) delete global.window; else global.window = previous; }
+});
+
+test('evidence sources are whitelisted on reload and every source resolves to a valid main clue', () => {
+  for (const evidence of Object.values(EVIDENCE)) assert.ok(Object.hasOwn(CLUES, evidence.clue));
+  const data = new SaveManager().data;
+  data.run.evidence = ['staff-roster', '<script>', 'staff-roster', 'unknown'];
+  const save = new SaveManager({ getItem: () => JSON.stringify(data) });
+  assert.deepEqual(save.data.run.evidence, ['staff-roster']);
+});
+
+test('staff login accepts exactly the three story codes and autofill depends on decoded evidence', () => {
+  for (const code of ['007', '1971', '0333']) assert.equal(validCode(code), true);
+  for (const code of ['', '7', '333', '1970', '0007', '007<script>']) assert.equal(validCode(code), false);
+  assert.equal(decodedCode({ clues: [] }), null);
+  assert.equal(decodedCode({ clues: ['archive-1971'] }), '1971');
+  assert.equal(decodedCode({ clues: ['night-contract'] }), '007');
+  assert.equal(decodedCode({ clues: ['letter-333'] }), '0333');
+});
+
+test('all four local chat photos and two CC0 soundtracks have valid media and provenance', () => {
+  const sources = JSON.parse(fs.readFileSync(path.join(scene, 'assets/chat/sources.json'), 'utf8'));
+  assert.equal(sources.length, 4);
+  const photos = new Set(Object.values(CHANNELS).flat().filter((message) => message.photo).map((message) => message.photo + '.jpg'));
+  assert.equal(photos.size, 4);
+  for (const source of sources) {
+    assert.ok(photos.has(source.spec));
+    const bytes = fs.readFileSync(path.join(scene, 'assets/chat', source.spec));
+    assert.equal(bytes.readUInt16BE(0), 0xffd8);
+    assert.equal(bytes.length, source.checks.bytes);
+    assert.equal(source.http_status, 200);
+    assert.equal(source.checks.width, 400);
+    assert.equal(source.checks.height, 300);
+    assert.ok(['Unsplash License', 'Pexels License', 'CC0'].includes(source.source.license));
+  }
+  for (const name of ['day-garden.ogg', 'night-tension.ogg']) {
+    const bytes = fs.readFileSync(path.join(scene, 'assets/audio', name));
+    assert.ok(bytes.length > 100 * 1024);
+    assert.equal(bytes.toString('ascii', 0, 4), 'OggS');
+  }
+  assert.equal(Object.keys(STICKERS).length, 6);
+});
+
+test('the six new archive assets carry explicit CC0 or public-domain licenses', () => {
+  const sources = JSON.parse(fs.readFileSync(path.join(scene, 'assets/new/sources.json'), 'utf8'));
+  assert.equal(sources.length, 6);
+  for (const item of sources) {
+    assert.match(item.source.license, /CC0|Public domain/i, item.spec);
+    assert.equal(item.http_status, 200);
+    assert.equal(fs.statSync(path.join(scene, 'assets/new', item.spec)).size, item.checks.bytes);
+  }
+});

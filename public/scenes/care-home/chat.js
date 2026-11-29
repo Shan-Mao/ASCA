@@ -4,6 +4,9 @@
   const ROOM_NAME = '夜半树洞 · 城郊静养互助聊天室（在线 14 人）';
   const TYPING_DELAY = 1500;
   const SESSION_KEY = 'meilu_chat_briefed';
+  const ECHO_DURATION = 2000;
+  const ECHO_PHOTO = './assets/new/ward-corridor-day.jpg';
+  function hasNightEcho(data) { return data?.clues?.length >= 9 || data?.run?.tutorialComplete === true; }
   const CONTACT = '林间听风';
   const ROUNDS = Object.freeze([
     Object.freeze({ message: '嗨，看你也在搜城郊疗养院？最近是不是睡得不太好，觉得日子过得太沉了？', choices: Object.freeze([
@@ -12,7 +15,7 @@
     ]) }),
     Object.freeze({ message: '我上个月刚去过一家叫‘梅麓’的，环境确实没话说，满院桂花，每天上午十点阳光照在林荫路上，像时间停住了一样。', sticker: 'tea', choices: Object.freeze([Object.freeze({ id: 'continue', text: '听起来很不错，那你后来怎么回来了？' })]) }),
     Object.freeze({ message: '……因为我留了个心眼，没在官网上点‘预约参观’，也没喝他们晚上八点半送的安神茶。记住，如果只是去看看，千万别让护士帮你反锁房门。', sticker: 'watch', choices: Object.freeze([Object.freeze({ id: 'continue', text: '反锁房门？疗养院为什么会有这种讲究？' })]) }),
-    Object.freeze({ message: '有些事在聊天室里说不清，他们后台会盯着关键词。我把他们官网和青槐镇本地论坛的旧帖发你，你自己点进去看吧——注意看他们的院史和家属来信。', choices: Object.freeze([]) })
+    Object.freeze({ message: '有些事在聊天室里说不清，他们后台会盯着关键词。我把他们官网发你，你自己点进去看吧——注意看他们的院史和家属来信。', choices: Object.freeze([]) })
   ]);
   const SITE_CARD = Object.freeze({
     href: './index.html?from=chat', image: './media/building.jpg', alt: '梅麓疗养院的院区建筑与庭院',
@@ -148,6 +151,7 @@
     const history = Object.fromEntries(Object.entries(CHANNELS).map(([key, value]) => [key, [...value]]));
     let activeView = 'private'; let sidebarOpen = false; let soundEnabled = true; let disposed = false; let rescue = false; let unread = false; let titleTimer = null;
     let visitId = host.meiluGame?.save.visitId;
+    let echo = false; let echoWithdrawn = false; let echoTimer = null; let echoImage = null; let echoStartedAt = null; let echoRemaining = ECHO_DURATION; let echoGeneration = 0;
     const make = (tag, cls, text) => { const node = doc.createElement(tag); if (cls) node.className = cls; if (text !== undefined) node.textContent = text; return node; };
     const listen = (target, type, handler) => { if (!target?.addEventListener) return; target.addEventListener(type, handler); listeners.push(() => target.removeEventListener(type, handler)); };
     const stamp = () => new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false });
@@ -167,7 +171,7 @@
       if (message.gif) { const gif = make('div', 'chat-animated-gif'); gif.innerHTML = animatedMarkup(message.gif); gif.append(make('span', 'gif-badge', 'GIF')); content.append(gif); }
       if (message.photo) {
         const figure = make('figure', 'chat-photo-msg'); const button = make('button', 'chat-photo-button'); button.type = 'button'; button.setAttribute('aria-label', '放大照片：' + message.caption);
-        const image = make('img'); image.src = `./assets/chat/${message.photo}.jpg`; image.alt = message.caption; image.width = 400; image.height = 300; image.loading = 'lazy'; button.append(image, make('span', 'photo-watermark', `${message.at} · 手机随手拍`));
+        const image = make('img'); image.src = `./assets/chat/${message.photo}.jpg`; image.alt = message.caption; image.width = 400; image.height = 300; image.loading = 'lazy'; listen(image, 'load', () => { if (!disposed && activeView === 'sleepless' && echo && !echoWithdrawn) scrollToLatest(); }); button.append(image, make('span', 'photo-watermark', `${message.at} · 手机随手拍`));
         figure.append(button, make('figcaption', '', message.caption)); listen(button, 'click', () => { $('chat-lightbox-image').src = image.src; $('chat-lightbox-image').alt = image.alt; $('chat-lightbox-caption').textContent = message.caption; $('chat-lightbox').showModal(); }); content.append(figure);
       }
       if (message.link) content.append(linkCard(FORUM_CARD));
@@ -176,6 +180,49 @@
         listen(button, 'click', () => { host.meiluGame?.collectEvidence(message.evidence, button); }); content.append(button);
       }
       article.append(avatar, content); messages.append(article);
+    }
+    function pauseEcho() {
+      if (echoStartedAt !== null) echoRemaining = Math.max(0, echoRemaining - (Date.now() - echoStartedAt));
+      echoStartedAt = null; echoGeneration += 1;
+      if (echoTimer !== null) clearTimeout(echoTimer);
+      echoTimer = null;
+    }
+    function startEcho() {
+      if (disposed || !echo || echoWithdrawn || doc.hidden || sidebarOpen || activeView !== 'sleepless' || !echoImage || !(echoImage.complete && echoImage.naturalWidth || echoImage.dataset.failed === 'true') || echoTimer !== null) return;
+      scrollToLatest();
+      const generation = ++echoGeneration; const epoch = visitId;
+      echoStartedAt = Date.now();
+      echoTimer = setTimeout(() => {
+        if (disposed || generation !== echoGeneration) return;
+        echoTimer = null; echoStartedAt = null;
+        const save = host.meiluGame?.save;
+        save?.refresh?.();
+        if (!save || epoch !== save.visitId) { checkRescue(); return; }
+        echoWithdrawn = true; echoRemaining = 0;
+        save.data.run.nightEchoWithdrawn = true; save.persist();
+        if (epoch !== save.visitId) { checkRescue(); return; }
+        render(conversation.getState(), 'echo-withdrawn');
+      }, echoRemaining);
+    }
+    function appendEcho() {
+      if (echoWithdrawn) { appendMessage({ sender: CONTACT, at: '04:33', text: '[该消息已被系统撤回]' }); return; }
+      const article = make('article', 'message night-echo');
+      const avatar = make('span', 'avatar', '林'); avatar.setAttribute('aria-hidden', 'true');
+      const content = make('div', 'message-content'); const meta = make('div', 'message-meta');
+      meta.append(make('strong', '', CONTACT), make('time', '', '04:33')); content.append(meta);
+      const figure = make('figure', 'chat-photo-msg echo-photo');
+      const image = make('img'); image.alt = '夜间窗外模糊的走廊，玻璃上仿佛映着一道影子'; image.width = 400; image.height = 225;
+      echoImage = image;
+      listen(image, 'load', () => { if (echoImage === image) startEcho(); });
+      listen(image, 'error', () => { if (echoImage === image && !disposed) { image.dataset.failed = 'true'; const unavailable = make('p', 'message-text', '照片传输中断……'); figure.replaceChildren(unavailable); startEcho(); } });
+      image.src = ECHO_PHOTO;
+      figure.append(image, make('figcaption', '', '窗外……你们看到了吗？')); content.append(figure); article.append(avatar, content); messages.append(article);
+    }
+    function renderContact() {
+      $('contact-presence')?.classList.toggle('is-offline', echo);
+      $('contact-room-dot')?.classList.toggle('is-offline', echo);
+      if ($('contact-signature')) $('contact-signature').textContent = echo ? '已办理试住登记 · 0333 室' : '置顶私信 · 在线';
+      if (activeView === 'private') $('room-subtitle').textContent = echo ? '与林间听风的私信 · 对方离线' : '与林间听风的私信 · 对方在线';
     }
     function scrollToLatest() { if (typeof scroll.scrollTo === 'function') scroll.scrollTo({ top: scroll.scrollHeight, behavior: 'instant' }); else scroll.scrollTop = scroll.scrollHeight; }
     function preset(label, action) { const button = make('button', 'reply-button', label); button.type = 'button'; listen(button, 'click', action); options.append(button); return button; }
@@ -188,18 +235,23 @@
     }
     function render(state, reason) {
       if (disposed) return;
+      pauseEcho(); echoImage = null;
       messages.replaceChildren(); options.replaceChildren();
       const privateView = activeView === 'private';
+      root.classList.toggle('has-night-photo', activeView === 'sleepless' && echo && !echoWithdrawn);
       const records = privateView ? state.history : history[activeView]; records.forEach(appendMessage);
-      if (privateView && state.phase === 'complete') { const cards = make('div', 'chat-link-pair'); cards.append(linkCard(SITE_CARD), linkCard(FORUM_CARD)); messages.append(cards); }
+      if (activeView === 'sleepless' && echo) appendEcho();
+      renderContact();
+      if (privateView && state.phase === 'complete') { const cards = make('div', 'chat-link-pair'); cards.append(linkCard(SITE_CARD)); messages.append(cards); }
       if (privateView && rescue) {
         appendMessage({ sender: CONTACT, text: '你还在看那个网站吗？！刚才频道里有人查到他们以前根本不叫梅麓！别在里面留太久，如果看到一个叫‘员工交接内网’的入口，试试用 1971 年那个注销工号登录！' });
         appendMessage({ sender: '[MEILU_007]', text: '0333 号访客，夜深了，请回到你的房间。' });
       }
-      $('typing-status').textContent = privateView && state.phase === 'typing' ? `${CONTACT}正在输入……` : '';
-      $('round-status').textContent = privateView ? `第 ${state.round + 1} / ${ROUNDS.length} 轮` : `${records.length} 条记录`;
-      $('reply-label').textContent = privateView ? state.phase === 'complete' ? '网站与旧帖已送达' : '选择一句回复' : '参与这段对话';
-      if (privateView && state.phase !== 'complete') ROUNDS[state.round].choices.forEach((choice) => { const button = preset(choice.text, () => conversation.choose(choice.id, state.round)); button.disabled = state.phase !== 'choosing'; });
+      if (privateView && echo) { appendMessage({ sender: CONTACT, text: '别信官网的满意度，我看到……' }); messages.append(make('p', 'echo-interrupted', '消息未发送完 · 对方已离线')); }
+      $('typing-status').textContent = privateView && !echo && state.phase === 'typing' ? `${CONTACT}正在输入……` : '';
+      $('round-status').textContent = privateView ? `第 ${state.round + 1} / ${ROUNDS.length} 轮` : `${records.length + (activeView === 'sleepless' && echo ? 1 : 0)} 条记录`;
+      $('reply-label').textContent = privateView ? state.phase === 'complete' ? '官网链接已送达' : '选择一句回复' : '参与这段对话';
+      if (privateView && state.phase !== 'complete') ROUNDS[state.round].choices.forEach((choice) => { const button = preset(choice.text, () => conversation.choose(choice.id, state.round)); button.disabled = echo || state.phase !== 'choosing'; });
       if (activeView === 'sleepless') {
         if (!used.has('sleepless:text')) preset('+1，连续一周凌晨三点才睡着', () => respond('text', { text: '+1，连续一周凌晨三点才睡着' }, { sender: '夜航船', text: '抱抱，同一片天花板下还有我们。今晚别再看工作群了。', sticker: 'nod' }));
         if (!used.has('sleepless:cat')) preset('发送表情包【凌晨三点修仙猫】', () => respond('cat', { sticker: 'cat' }, { sender: '熬夜冠军阿凯', text: '修仙搭子 +1！这杯咖啡我先敬你。', sticker: 'tea' }));
@@ -210,15 +262,15 @@
         const tray = make('details', 'sticker-picker'); tray.append(make('summary', '', '发送表情包 · 6 款'));
         const grid = make('div', 'sticker-picker-grid'); Object.keys(STICKERS).forEach((id) => { const button = make('button', 'sticker-pick'); button.type = 'button'; button.setAttribute('aria-label', '发送' + STICKERS[id].title); button.innerHTML = stickerMarkup(id); listen(button, 'click', () => { const own = { sender: '你', sticker: id }; if (privateView) state.history.push(own); else history[activeView].push(own); render(state, 'sticker'); }); grid.append(button); }); tray.append(grid); options.append(tray);
       }
-      $('composer-note').textContent = privateView && state.phase === 'complete' ? '官网与社区旧帖将在新标签页打开。保持这个聊天室在线。' : '预设消息与贴纸只保留在本次虚构聊天中。';
-      $('restart-chat').disabled = !privateView;
+      $('composer-note').textContent = privateView && state.phase === 'complete' ? '官网将在新标签页打开。保持这个聊天室在线。' : '预设消息与贴纸只保留在本次虚构聊天中。';
+      $('restart-chat').disabled = !privateView || echo;
       if ((reason === 'reply' || reason === 'start') && !doc.hidden) notifier.play();
-      scrollToLatest();
+      scrollToLatest(); startEcho();
     }
     const conversation = createConversation({ onChange: render, onComplete: () => recordBriefing(host) });
     function setSidebar(open, restoreFocus = true) {
       sidebarOpen = open; doc.body.classList.toggle('sidebar-is-open', open); $('conversation').inert = open; $('sidebar-backdrop').hidden = !open; $('open-sidebar').setAttribute('aria-expanded', String(open));
-      if (open) $('close-sidebar').focus(); else if (restoreFocus) $('open-sidebar').focus();
+      if (open) { pauseEcho(); $('close-sidebar').focus(); } else { startEcho(); if (restoreFocus) $('open-sidebar').focus(); }
     }
     function switchView(view) {
       if (!navButtons.some((button) => button.dataset.view === view)) return;
@@ -226,18 +278,38 @@
       const labels = { private: '@ 林间听风 · 私信', sleepless: '# 失眠与慢生活', reviews: '# 城郊疗养院口碑交流', 'visitor-12': '@ 匿名访客 12', 'visitor-03': '@ 匿名访客 03' };
       $('conversation-label').textContent = labels[view]; $('room-subtitle').textContent = view === 'private' ? '与林间听风的私信 · 对方在线' : labels[view];
       $('room-welcome').hidden = view !== 'private';
-      if (view === 'private') { unread = false; clearInterval(titleTimer); if (!doc.hidden) { conversation.resume(); doc.title = ROOM_NAME; } } else conversation.pause();
+      if (view === 'private') { unread = false; clearInterval(titleTimer); if (!doc.hidden) { if (!echo) conversation.resume(); doc.title = ROOM_NAME; } } else conversation.pause();
+      navButtons.find((button) => button.dataset.view === view)?.classList.remove('has-new-message');
       render(conversation.getState(), 'view'); if (sidebarOpen) setSidebar(false, false); $('conversation').focus({ preventScroll: true });
     }
     function checkRescue() {
+      if (disposed) return;
       const save = host.meiluGame?.save;
       if (!save) return;
       save.refresh?.();
-      if (visitId !== save.visitId) { visitId = save.visitId; rescue = false; unread = false; clearInterval(titleTimer); doc.title = ROOM_NAME; }
-      if (rescue || save.data.clues.length < 6) return;
-      rescue = true; unread = doc.hidden || activeView !== 'private';
-      titleTimer = setInterval(() => { if (unread) doc.title = doc.title === ROOM_NAME ? '【1条新私信】@林间听风' : ROOM_NAME; }, 1100);
-      navButtons.find((button) => button.dataset.view === 'private')?.classList.add('has-new-message');
+      let changed = false;
+      if (visitId !== save.visitId) {
+        pauseEcho(); echo = false; echoWithdrawn = false; echoImage = null; echoRemaining = ECHO_DURATION;
+        visitId = save.visitId; rescue = false; unread = false; clearInterval(titleTimer); doc.title = ROOM_NAME;
+        navButtons.forEach((button) => button.classList.remove('has-new-message'));
+        if (!doc.hidden && activeView === 'private') conversation.resume();
+        changed = true;
+      }
+      if (!rescue && save.data.clues.length >= 6) {
+        rescue = true; unread = doc.hidden || activeView !== 'private';
+        clearInterval(titleTimer);
+        titleTimer = setInterval(() => { if (unread) doc.title = doc.title === ROOM_NAME ? '【1条新私信】@林间听风' : ROOM_NAME; }, 1100);
+        navButtons.find((button) => button.dataset.view === 'private')?.classList.toggle('has-new-message', unread);
+        changed = true;
+      }
+      if (!echo && hasNightEcho(save.data)) {
+        echo = true; conversation.pause();
+        navButtons.find((button) => button.dataset.view === 'sleepless')?.classList.toggle('has-new-message', activeView !== 'sleepless');
+        navButtons.find((button) => button.dataset.view === 'private')?.classList.toggle('has-new-message', activeView !== 'private');
+        changed = true;
+      }
+      if (echo && !echoWithdrawn && save.data.run.nightEchoWithdrawn) { pauseEcho(); echoWithdrawn = true; changed = true; }
+      if (!changed) return;
       render(conversation.getState(), 'rescue');
       if (!doc.hidden) notifier.play();
     }
@@ -248,15 +320,16 @@
     listen($('restart-chat'), 'click', () => conversation.reset());
     listen($('sound-toggle'), 'click', () => { soundEnabled = !soundEnabled; notifier.setEnabled(soundEnabled); $('sound-toggle').textContent = soundEnabled ? '提示音：开' : '提示音：关'; $('sound-toggle').setAttribute('aria-pressed', String(soundEnabled)); if (soundEnabled) void notifier.unlock(); });
     listen(doc, 'pointerdown', () => { void notifier.unlock(); }); listen(doc, 'keydown', () => { void notifier.unlock(); });
-    listen(doc, 'visibilitychange', () => { if (doc.hidden) conversation.pause(); else { if (activeView === 'private') { conversation.resume(); unread = false; clearInterval(titleTimer); } checkRescue(); } });
-    listen(host, 'storage', checkRescue); listen(host, 'meilu:evidence', checkRescue); listen(host, 'focus', checkRescue);
-    listen(host, 'pagehide', () => conversation.pause()); listen(host, 'pageshow', () => { if (!doc.hidden && activeView === 'private') conversation.resume(); });
+    listen(doc, 'visibilitychange', () => { if (doc.hidden) { conversation.pause(); pauseEcho(); } else { checkRescue(); if (activeView === 'private') { if (!echo) conversation.resume(); unread = false; clearInterval(titleTimer); } startEcho(); } });
+    listen(host, 'storage', (event) => { if (!event.key || event.key.startsWith('meilu_care_save')) checkRescue(); });
+    listen(host, 'meilu:evidence', checkRescue); listen(host, 'focus', checkRescue);
+    listen(host, 'pagehide', () => { conversation.pause(); pauseEcho(); }); listen(host, 'pageshow', () => { checkRescue(); if (!doc.hidden && activeView === 'private' && !echo) conversation.resume(); startEcho(); });
     $('date-label').textContent = `${new Date().toLocaleDateString('zh-CN', { month: 'long', day: 'numeric' })} · 今夜 ${stamp()}`;
     conversation.start(); checkRescue(); if (doc.hidden) conversation.pause();
-    return { conversation, switchView, destroy() { disposed = true; conversation.destroy(); notifier.destroy(); listeners.forEach((remove) => remove()); pending.forEach(clearTimeout); clearInterval(titleTimer); doc.body.classList.remove('sidebar-is-open'); $('conversation').inert = false; root.dataset.initialized = 'false'; } };
+    return { conversation, switchView, destroy() { disposed = true; pauseEcho(); root.classList.remove('has-night-photo'); conversation.destroy(); notifier.destroy(); listeners.forEach((remove) => remove()); pending.forEach(clearTimeout); clearInterval(titleTimer); doc.body.classList.remove('sidebar-is-open'); $('conversation').inert = false; root.dataset.initialized = 'false'; } };
   }
 
-  const api = { ROOM_NAME, CONTACT, ROUNDS, SITE_CARD, FORUM_CARD, STICKERS, CHANNELS, TYPING_DELAY, SESSION_KEY, createState, selectChoice, receiveReply, createConversation, recordBriefing, createNotifier, stickerMarkup, animatedMarkup, initChat };
+  const api = { ROOM_NAME, CONTACT, ROUNDS, SITE_CARD, FORUM_CARD, STICKERS, CHANNELS, TYPING_DELAY, SESSION_KEY, ECHO_DURATION, ECHO_PHOTO, hasNightEcho, createState, selectChoice, receiveReply, createConversation, recordBriefing, createNotifier, stickerMarkup, animatedMarkup, initChat };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof document !== 'undefined' && typeof window !== 'undefined') {
     const initialize = () => initChat(document, window);

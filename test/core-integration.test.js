@@ -69,6 +69,27 @@ test('message appends preserve the live run reference and synchronize contacts/t
   assert.equal(second.data.messages.length, 8);
 });
 
+test('manual nursing inquiries preserve the unbooked investigation and escape ending', () => {
+  const save = new SharedSaveManager(new SharedMemoryStorage());
+  const game = gameFor(save, 3);
+  save.data.run.tutorialComplete = true;
+  for (const id of Object.keys(CLUES).filter((id) => id !== 'nurse-warning')) save.collect(id);
+  assert.equal(game.state.investigationReady, false);
+
+  for (const message of ['出院办理', '安神茶食谱', '第13把椅子', '陈护士和0333锁门']) game.sendMessage(message);
+  assert.equal(save.data.booked, false);
+  assert.equal(game.state.investigationReady, true);
+  assert.equal(game.state.advance(4), true);
+  [1, 2, 3, 4].forEach((camera) => game.state.cameras.add(camera));
+  game.state.qteResolved = true;
+  assert.equal(game.state.advance(5), true);
+  save.data.run.finalComplete = true;
+  assert.equal(game.state.advance(6), true);
+  assert.equal(game.state.canEscape, true);
+  assert.equal(game.state.choose('B'), true);
+  assert.ok(save.data.endings.includes('B'));
+});
+
 test('stage, ending choice and new visit become visible to an already-open tab', () => {
   const storage = new SharedMemoryStorage();
   const first = new SharedSaveManager(storage);

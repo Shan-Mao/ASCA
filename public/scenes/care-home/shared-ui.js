@@ -25,7 +25,7 @@ window.MeiluSharedUI = `<svg class="icon-library" xmlns="http://www.w3.org/2000/
 
 <aside class="desk" aria-label="护理值班台"><div class="desk-panel" id="desk-panel" hidden><div class="desk-head"><span><span class="rec-dot"></span>护理值班台</span><button id="desk-close" type="button" aria-label="关闭值班台"><svg><use href="#i-close"/></svg></button></div><p class="desk-service-label">王护士 · 值班台通讯</p><div class="desk-body" aria-live="polite"><section id="desk-comms" aria-label="王护士 · 值班台通讯"><p class="desk-greeting" id="desk-greeting">您好，这里是梅麓疗养院护理值班台。</p><p class="desk-answer" id="desk-answer">今天院区一切正常。需要协助请按床头呼叫铃。</p><div id="desk-choices"></div><div id="desk-messages" class="desk-messages" role="log" aria-label="与王护士的对话" aria-live="polite"></div><div class="chat-suggestions" aria-label="快捷问题"><button type="button" data-chat="出院">出院</button><button type="button" data-chat="1971 工牌 007">1971 工牌</button><button type="button" data-chat="安神茶食谱">安神饮</button><button type="button" data-chat="第13把椅子">椅子</button><button type="button" data-chat="陈护士和0333锁门">陈护士 / 锁门</button></div><form id="desk-chat-form"><label class="visually-hidden" for="desk-input">向王护士提问</label><input id="desk-input" type="text" maxlength="160" autocomplete="off" placeholder="输入想核对的关键词"><button type="submit">发送</button></form></section></div><span class="desk-time">MEILU CARE / NIGHT DESK</span></div><div id="desk-whisper" class="desk-whisper" hidden role="status"><div class="desk-whisper-head"><strong>王护士 · 私信</strong><button id="desk-whisper-close" type="button" aria-label="关闭私信"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div><p id="desk-whisper-copy"></p></div><button class="desk-btn" id="desk-toggle" type="button" aria-expanded="false" aria-controls="desk-panel" aria-label="联系护理值班台"><svg><use href="#i-chat"/></svg><span class="desk-label">护理值班台</span></button></aside>
 
-<button class="notebook-toggle" id="notebook-toggle" type="button" aria-haspopup="dialog" aria-controls="visitor-notebook" aria-expanded="false"><svg aria-hidden="true"><use href="#i-notebook"/></svg><span>随身手账 <span aria-hidden="true">·</span> <span id="notebook-count" role="status" aria-live="polite" aria-atomic="true">0/18</span></span></button>
+<aside class="notebook-dock" id="notebook-dock" data-collapsed="true" aria-label="随身手账入口"><button class="notebook-toggle" id="notebook-toggle" type="button" aria-label="打开随身手账" aria-haspopup="dialog" aria-controls="visitor-notebook" aria-expanded="false"><svg aria-hidden="true"><use href="#i-notebook"/></svg><span id="notebook-toggle-label" hidden>随身手账 <span aria-hidden="true">·</span> <span id="notebook-count" role="status" aria-live="polite" aria-atomic="true">0/18</span></span></button><button class="notebook-size-toggle" id="notebook-size-toggle" type="button" aria-label="展开手账按钮" aria-expanded="false" aria-controls="notebook-toggle-label"><span aria-hidden="true">&gt;</span></button></aside>
 
 <dialog id="visitor-notebook" class="visitor-notebook" aria-labelledby="notebook-heading">
     <header class="notebook-head"><div><span class="notebook-overline">PERSONAL FIELD NOTES / 0333</span><h2 id="notebook-heading">访客随身手账</h2></div><button id="notebook-close" type="button" aria-label="合上手账"><svg aria-hidden="true"><use href="#i-close"/></svg></button></header>
@@ -49,7 +49,42 @@ window.MeiluSharedUI = `<svg class="icon-library" xmlns="http://www.w3.org/2000/
     <article data-topic="warning"><p>“【系统提示：王护士撤回了一条消息】……听着，别再发消息了，后台监控看得到！陈护士之前就住在 0333 号房。今晚 04:33 查房时千万别动、别锁门，熬过去之后立刻往南侧花园跑，不要回头！”</p></article>
   </template>
 
-<dialog id="intake" class="intake" aria-labelledby="intake-title"><button class="intake-close" id="intake-close" type="button" aria-label="关闭参观预约"><svg><use href="#i-close"/></svg></button><p class="kicker">VISIT BOOKING / 0333</p><h2 id="intake-title">参观预约</h2><p class="intake-desc">参观专员会为你预留一份院区回执。<br>提交后，本轮来访将按长期入住归档。</p><div class="intake-row"><div><span>申请人</span><strong>你</strong></div><div><span>参观楼栋</span><strong>B 区</strong></div><div><span>预计到达</span><strong class="blank">— — : — —</strong></div></div><button class="btn intake-confirm" id="intake-confirm" type="button">提交参观预约<svg><use href="#i-arrow"/></svg></button><p class="intake-fine">本页面为原创虚构互动体验，不是真实的医疗、付费或知情同意流程，也不会收集任何个人信息或健康信息。提交会在本机记住本轮预约，并关闭本轮绿色逃生出口。</p></dialog>
+<dialog id="intake" class="intake" aria-labelledby="intake-title" aria-describedby="intake-description intake-terms">
+    <button class="intake-close" id="intake-close" type="button" aria-label="关闭试住预约"><svg><use href="#i-close"/></svg></button>
+    <p class="kicker">TRIAL STAY / 0333</p><h2 id="intake-title">半山试住体验预约表</h2>
+    <p id="intake-description" class="intake-desc">在半山留一晚，把日子过得轻一点。<br>提交后，本轮来访将按长期入住归档。</p>
+    <form id="intake-form">
+      <div class="intake-row"><div><span>申请人</span><strong>匿名访客</strong></div><div><span>试住楼栋</span><strong>B 区</strong></div><div><span>预计到达</span><strong class="blank">20:00</strong></div></div>
+      <fieldset class="intake-options"><legend>试住照护偏好</legend><label><input type="checkbox" name="night-lock" checked>需夜班护士协助反锁房门</label><label><input type="checkbox" name="shuttle">需半山路口接驳</label></fieldset>
+      <button class="btn intake-confirm" id="intake-confirm" type="submit">提交试住预约<svg><use href="#i-arrow"/></svg></button>
+    </form>
+    <p id="intake-terms" class="intake-fine">本页面为原创虚构互动体验，不是真实的医疗、付费或知情同意流程，也不会收集任何个人信息或健康信息。提交会在本机记住本轮预约，并关闭本轮绿色逃生出口。取消照护勾选不会撤销试住登记。</p>
+  </dialog>
+
+<dialog id="booking-confirmation" class="intake booking-confirmation" aria-labelledby="booking-confirmation-title" aria-describedby="booking-confirmation-copy">
+    <button class="intake-close" id="booking-confirmation-close" type="button" aria-label="关闭预约确认函"><svg><use href="#i-close"/></svg></button>
+    <p class="kicker">MEILU CARE / CONFIRMED</p><h2 id="booking-confirmation-title">预约确认函 · 分配床位：B区 0333 号</h2>
+    <p class="booking-bed" aria-hidden="true">B / 0333</p><p id="booking-confirmation-copy" class="intake-desc">您的半山试住登记已受理。<br>请于 20:00 在半山路口等候接驳。<br>本轮离院状态：长期静养。</p>
+    <p class="intake-fine">预约记录已写入本局存档；本轮绿色逃生出口已关闭。重新查看本函或取消勾选不能撤销登记，可通过重置本局重新来访。</p>
+  </dialog>
+
+<dialog id="campus-map" class="intake campus-map" aria-labelledby="campus-map-title" aria-describedby="campus-map-note">
+    <button class="intake-close" id="campus-map-close" type="button" aria-label="收起院区路线图"><svg><use href="#i-close"/></svg></button>
+    <p class="kicker">MEILU / SHUTTLE ROUTE</p><h2 id="campus-map-title">半山接驳路线图</h2>
+    <svg class="campus-map-drawing" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-labelledby="campus-map-svg-title campus-map-svg-description">
+      <title id="campus-map-svg-title">梅麓半山院区手绘平面图</title><desc id="campus-map-svg-description">从主楼向南，经南侧玫瑰藤架，沿十五分钟林荫道可到山下接驳站。主楼东侧的 B 区独立小楼轮廓被红笔反复涂抹。</desc>
+      <rect x="8" y="8" width="624" height="464" rx="5" fill="#f6f0df" stroke="#b8b09c"/>
+      <g fill="none" stroke="#647568" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="m112 72 207-4 4 107-215 4Z" fill="#e0e5d7"/><path d="m130 84 170-3 2 77-173 3Z"/><path d="M212 179v49m-61 4 126-3 3 55-130 3Z" fill="#e9dfcf"/><path d="m160 240 111-3m-112 14 112-3m-111 14 110-3m-95-28 1 49m22-50 1 50m22-51 1 50m22-50 1 49"/><path d="M215 287c-35 40 70 49 29 87s-68 23-71 48" stroke-width="5" stroke-dasharray="7 9"/><path d="m113 420 119 2-2 35-117-1Z" fill="#e0e5d7"/><path d="m70 105 1-48m-9 14 9-15 10 15"/>
+      </g>
+      <g fill="#435b4c" font-family="KaiTi, STKaiti, serif" font-size="21" text-anchor="middle"><text x="215" y="133">主楼</text><text x="215" y="318">↓ 南</text><text x="173" y="446">山下接驳站</text><text x="70" y="45" font-size="18">北</text></g>
+      <g fill="#52694f" font-family="KaiTi, STKaiti, serif" font-size="20"><text x="305" y="261">南侧玫瑰藤架</text><text x="288" y="368">15 分钟林荫道</text><text x="288" y="397" font-size="16">沿树影走，不要回头</text></g>
+      <g fill="#d2dbc9" stroke="#6d8066" stroke-width="2"><circle cx="143" cy="327" r="15"/><circle cx="300" cy="318" r="16"/><circle cx="180" cy="365" r="13"/><circle cx="274" cy="409" r="13"/></g>
+      <g fill="none" stroke="#777563" stroke-width="2" opacity=".45"><path d="m435 93 119 4-5 107-119-4Z" stroke-dasharray="6 5"/><path d="m445 109 96 2-3 77-97-2Z"/></g><text x="491" y="155" fill="#777563" opacity=".5" font-family="KaiTi, STKaiti, serif" font-size="21" text-anchor="middle">B 区</text>
+      <g fill="none" stroke="#a33e35" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".92"><path d="m420 98 148 89-133-56 114 77-122-28 128-65-124 37 132-45-133 14 129 39-124 34 112-15-113-79 124 59-112-4 99 36-92-84 78 106-124-85 138 61-131-16 117-34-115 88 129-107-120 48 112 36"/><path d="m431 208 114-112m-104-8 119 109" stroke-width="3"/></g>
+      <text x="426" y="235" fill="#a33e35" font-family="KaiTi, STKaiti, serif" font-size="18" transform="rotate(-6 426 235)">此处无楼栋</text>
+    </svg>
+    <p id="campus-map-note" class="intake-fine">接驳步行线：主楼南侧 → 玫瑰藤架 → 15 分钟林荫道 → 山下接驳站。<br>纸面右上角有一处反复涂改，底下似乎还有字。</p>
+  </dialog>
 
 <dialog id="reset-dialog" class="intake reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-description reset-preserved">
     <p class="kicker">VISITOR RECORD / RESET</p><h2 id="reset-title">重置本局游戏？</h2>

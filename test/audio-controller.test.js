@@ -65,7 +65,7 @@ function sharedStorage() {
   };
 }
 
-function createTab(t, shared, owner, hidden = false) {
+function createTab(t, shared, owner, hidden = false, page = 'home') {
   const events = [];
   const media = [];
   let inGesture = false;
@@ -123,6 +123,7 @@ function createTab(t, shared, owner, hidden = false) {
   // Omit unrelated UI construction, retaining real controller event handlers,
   // SharedSaveManager, SoundEngine.create/toggle/resume and AmbientPlayer.
   const game = Object.create(MeiluGame.prototype);
+  game.page = page;
   game.audioOwner = owner;
   game.audioPreference = { enabled: false, updatedAt: 0 };
   game.round = null;
@@ -233,6 +234,41 @@ test('controller ignores a delayed owner event after reclaiming playback but sus
   assert.equal(first.game.sound.context.state, 'suspended');
   assert.ok(first.media.every((audio) => audio.paused));
 });
+
+for (const page of ['chat', 'forum']) {
+  test(`${page} never starts hospital audio or claims ownership when shared audio is enabled`, async (t) => {
+    const shared = sharedStorage();
+    const hospital = createTab(t, shared, 'hospital');
+    await hospital.gesture(() => hospital.game.toggleSharedAudio());
+    hospital.media[0].currentTime = 37;
+    hospital.hide();
+    const settings = hospital.storage.getItem(SETTINGS_KEY);
+    const checkpoint = hospital.storage.getItem(POSITION_KEY);
+    const external = createTab(t, shared, page, false, page);
+    external.game.audioPreference = JSON.parse(settings);
+    external.game.syncAudioPreference();
+    external.focus();
+    external.host.emit('pageshow');
+    external.document.emit('visibilitychange');
+    external.gesture(() => external.document.emit('pointerdown'));
+    external.gesture(() => external.document.emit('keydown'));
+    external.host.emit('storage', { key: SETTINGS_KEY });
+    await external.gesture(() => external.game.toggleSharedAudio());
+    await flush();
+    assert.equal(external.media.length, 0, 'external pages must not even create hospital tracks');
+    assert.equal(external.game.sound.enabled, false);
+    assert.equal(external.game.renderedSound.enabled, false);
+    assert.equal(external.storage.getItem(OWNER_KEY), 'hospital');
+    assert.equal(external.storage.getItem(SETTINGS_KEY), settings, 'hospital audio preference stays enabled');
+    assert.equal(external.storage.getItem(POSITION_KEY), checkpoint);
+
+    external.hide();
+    hospital.focus();
+    await flush();
+    assert.equal(hospital.media[0].paused, false);
+    assert.equal(hospital.media[0].plays.at(-1), 37, 'returning to the hospital preserves playback progress');
+  });
+}
 
 test('controller handles a cross-tab clear event by disabling audio while still refreshing the game save', async (t) => {
   const shared = sharedStorage();

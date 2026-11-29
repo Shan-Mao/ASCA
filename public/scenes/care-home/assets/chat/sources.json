@@ -1,0 +1,70 @@
+[
+  {
+    "spec": "night-desk.jpg",
+    "source": {
+      "page_url": "https://unsplash.com/photos/cozy-nighttime-setup-with-tea-and-lamp-LJc_SkvgNis",
+      "image_url": "https://images.unsplash.com/photo-1741259712563-15c865bf8e9a?w=800&h=600&fit=crop",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license"
+    },
+    "http_status": 200,
+    "checks": {
+      "width": 400,
+      "height": 300,
+      "bytes": 29361,
+      "sha256": "801b6fa2efb0acff800e56ce3d2ce4c11cbdb180053ac21237d54a3221f0a18f"
+    },
+    "changes": "Centre crop and resize to 400 × 300. Source license is not CC0."
+  },
+  {
+    "spec": "window-rain.jpg",
+    "source": {
+      "page_url": "https://unsplash.com/photos/blurry-city-lights-through-a-wet-window-at-night-H8R6aIW_OdE",
+      "image_url": "https://images.unsplash.com/photo-1780764818552-ec80ed39f841?w=800&h=600&fit=crop",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license"
+    },
+    "http_status": 200,
+    "checks": {
+      "width": 400,
+      "height": 300,
+      "bytes": 24456,
+      "sha256": "ab14370c4f19f91f6d7ad011b0c8c5085ecee17cc90f992bbb34e1eaea4f3ad7"
+    },
+    "changes": "Centre crop and resize to 400 × 300. Source license is not CC0."
+  },
+  {
+    "spec": "misty-hill-road.jpg",
+    "source": {
+      "page_url": "https://unsplash.com/photos/road-through-foggy-forest-in-lyndhurst-7CME6Wlgrdk",
+      "image_url": "https://images.unsplash.com/photo-1485236715568-ddc5ee6ca227?w=800&h=600&fit=crop",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license"
+    },
+    "http_status": 200,
+    "checks": {
+      "width": 400,
+      "height": 300,
+      "bytes": 30654,
+      "sha256": "e797f9f902b4592f71c1e376b16158dd16a3ba32320d385e1581386224bb6851"
+    },
+    "changes": "Centre crop and resize to 400 × 300. Source license is not CC0."
+  },
+  {
+    "spec": "old-gate-sign.jpg",
+    "source": {
+      "page_url": "https://unsplash.com/photos/dark-wrought-iron-gate-in-front-of-a-dense-forest-jSwwaCcSZ0Y",
+      "image_url": "https://images.unsplash.com/photo-1759206642747-7301e862dee6?w=800&h=600&fit=crop",
+      "license": "Unsplash License",
+      "license_url": "https://unsplash.com/license"
+    },
+    "http_status": 200,
+    "checks": {
+      "width": 400,
+      "height": 300,
+      "bytes": 55440,
+      "sha256": "bcb52583825988529b8b9dbf4a0d93d7be7e8955eab1385840e4483dfc4a9384"
+    },
+    "changes": "Centre crop and resize to 400 × 300. Source license is not CC0."
+  }
+]

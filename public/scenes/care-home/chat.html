@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f2eb">
+  <meta name="description" content="夜半树洞，城郊静养互助聊天室。梅麓疗养院情景体验的匿名聊天序章。">
+  <title>夜半树洞 · 城郊静养互助聊天室（在线 14 人）</title>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./chat.css">
+  <script src="./shared-ui.js" defer></script>
+  <script src="./shared-state.js" defer></script>
+  <script src="./ambience.js" defer></script>
+  <script src="./game-core.js" defer></script>
+  <script src="./app.js" defer></script>
+  <script src="./chat.js" defer></script>
+</head>
+<body data-page="chat">
+  <a class="skip-link" href="#conversation">跳至聊天内容</a>
+  <div class="chat-shell" id="chat-app">
+    <aside class="sidebar" id="channel-sidebar" aria-label="频道与在线私信">
+      <div class="sidebar-top">
+        <a class="brand" href="../../index.html" aria-label="夜半树洞，返回作品集">
+          <span class="brand-mark" aria-hidden="true">◒</span>
+          <span><strong>夜半树洞</strong><small>A ROOM AFTER HOURS</small></span>
+        </a>
+        <button class="sidebar-close" id="close-sidebar" type="button" aria-label="关闭频道列表">×</button>
+      </div>
+      <div class="identity"><span class="avatar avatar-self" aria-hidden="true">你</span><div><strong>匿名访客</strong><span><i class="presence" aria-hidden="true"></i> 已匿名加入</span></div></div>
+      <nav class="channel-list" aria-label="聊天频道">
+        <h2>频道 <span>02</span></h2>
+        <button type="button" class="nav-item" data-view="sleepless" aria-controls="conversation"><span class="channel-symbol" aria-hidden="true">#</span><span>失眠与慢生活</span></button>
+        <button type="button" class="nav-item" data-view="reviews" aria-controls="conversation"><span class="channel-symbol" aria-hidden="true">#</span><span>城郊疗养院口碑交流</span></button>
+      </nav>
+      <nav class="direct-list" aria-label="在线私信">
+        <h2>在线私信 <span>14 人</span></h2>
+        <button type="button" class="nav-item direct-item is-current" data-view="private" aria-current="page" aria-controls="conversation"><span class="avatar" aria-hidden="true">林<i class="presence"></i></span><span><strong>@林间听风</strong><small>置顶私信 · 在线</small></span><span class="room-dot" aria-hidden="true"></span></button>
+        <button type="button" class="nav-item direct-item" data-view="visitor-12" aria-controls="conversation"><span class="avatar avatar-ochre" aria-hidden="true">12<i class="presence"></i></span><span><strong>匿名访客 12</strong><small>在线 · 可查看私信</small></span></button>
+        <button type="button" class="nav-item direct-item" data-view="visitor-03" aria-controls="conversation"><span class="avatar avatar-slate" aria-hidden="true">03<i class="presence"></i></span><span><strong>匿名访客 03</strong><small>在线 · 可查看私信</small></span></button>
+        <p class="other-members">另有 11 位访客在房间内</p>
+      </nav>
+      <div class="sidebar-foot"><span class="presence" aria-hidden="true"></span><span>虚构情景 · 预设对话</span><a href="./index.html" target="_blank" rel="noopener" aria-label="在新标签页打开梅麓疗养院官网">梅麓官网 ↗</a></div>
+    </aside>
+    <button class="sidebar-backdrop" id="sidebar-backdrop" type="button" aria-label="关闭频道列表" hidden></button>
+    <main class="chat-main" id="conversation" tabindex="-1">
+      <header class="room-header">
+        <button class="menu-toggle" id="open-sidebar" type="button" aria-label="打开频道与私信" aria-expanded="false" aria-controls="channel-sidebar">☰</button>
+        <div class="room-heading"><p class="eyebrow">ANONYMOUS / AFTER HOURS</p><h1 id="room-title">夜半树洞 · 城郊静养互助聊天室<span class="room-population">（在线 14 人）</span></h1><p id="room-subtitle">与林间听风的私信 · 对方在线</p></div>
+        <span class="online-count" aria-hidden="true"><i class="presence"></i>匿名在线</span>
+      </header>
+      <div class="conversation-toolbar"><span id="conversation-label">@ 林间听风 · 私信</span><button id="sound-toggle" type="button" aria-pressed="true">提示音：开</button></div>
+      <div class="chat-game-status" role="status" aria-live="polite" aria-atomic="true"><span>访客状态：<span id="chat-visitor-status">院外访客</span></span><span>已收集线索：<span id="chat-clue-count">0</span></span></div>
+      <section class="message-scroll" id="message-scroll" aria-label="聊天记录" tabindex="0">
+        <div class="date-divider"><span id="date-label">今夜</span></div>
+        <div class="room-welcome" id="room-welcome"><h2>夜深了，找个地方坐坐。</h2><p>你正在以匿名身份浏览这个房间。</p></div>
+        <div id="messages" role="log" aria-label="匿名聊天消息" aria-live="polite" aria-relevant="additions" aria-atomic="false"></div>
+      </section>
+      <footer class="composer" aria-label="预设回复">
+        <p id="typing-status" class="typing-status" role="status" aria-live="polite" aria-atomic="true"></p>
+        <div class="composer-heading"><span id="reply-label">选择一句回复</span><span id="round-status">共 4 轮</span></div>
+        <div class="reply-options" id="reply-options" role="group" aria-labelledby="reply-label"></div>
+        <p class="composer-note" id="composer-note">使用预设回复继续，支持键盘 Tab 与 Enter。</p>
+        <div class="composer-bottom"><a href="../../index.html">← 返回作品集</a><button id="restart-chat" type="button" disabled>重新开始</button></div>
+      </footer>
+    </main>
+  </div>
+  <div id="game-ui"></div>
+  <dialog id="chat-lightbox" class="chat-lightbox" aria-label="照片放大预览"><button id="chat-lightbox-close" type="button" aria-label="关闭照片预览">×</button><img id="chat-lightbox-image" alt=""><p id="chat-lightbox-caption"></p></dialog>
+  <noscript><p class="noscript-note">聊天室需要 JavaScript。<a href="./index.html" target="_blank" rel="noopener">也可在新标签页直接进入疗养院</a>。</p></noscript>
+</body>
+</html>

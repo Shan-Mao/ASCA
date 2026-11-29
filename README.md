@@ -14,14 +14,10 @@
 <div align="center">
 
 <a href="https://asca.shanmao.icu">
-  <img src="./assets/live-banner.svg" alt="在线访问 asca.shanmao.icu" width="680" />
+  <img src="./assets/live-banner.svg" alt="在线访问 asca.shanmao.icu" width="720" />
 </a>
-
-<p>
-  <a href="https://asca.shanmao.icu"><strong>根站点主页</strong></a>
-  &nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="https://asca.shanmao.icu/scenes/care-home/chat.html"><strong>场景 01：《梅麓：04:33》</strong></a>
-</p>
+<br />
+<a href="https://asca.shanmao.icu"><img src="./assets/card-root.svg" alt="根站点主页" width="354" /></a>&nbsp;&nbsp;<a href="https://asca.shanmao.icu/scenes/care-home/chat.html"><img src="./assets/card-scene01.svg" alt="场景 01：《梅麓：04:33》" width="354" /></a>
 
 </div>
 

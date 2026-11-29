@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="354" height="94" viewBox="0 0 354 94" fill="none">
+  <defs>
+    <linearGradient id="sub-bg-r" x1="0" y1="0" x2="354" y2="94" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f9faf7" />
+      <stop offset="100%" stop-color="#eaf2ed" />
+    </linearGradient>
+    <pattern id="lattice-r" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#116466" stroke-width="0.65" stroke-opacity="0.1" />
+      <circle cx="0" cy="0" r="1.1" fill="#116466" fill-opacity="0.13" />
+    </pattern>
+  </defs>
+
+  
+  <rect x="1" y="1" width="352" height="92" rx="16" fill="url(#sub-bg-r)" stroke="#c8d8cf" stroke-width="1.2" />
+  <rect x="2" y="2" width="350" height="90" rx="15" fill="url(#lattice-r)" />
+  <rect x="7" y="7" width="340" height="80" rx="11" fill="none" stroke="#116466" stroke-width="0.7" stroke-opacity="0.15" />
+
+  
+  <g opacity="0.22">
+    <path d="M 272 1 C 294 16, 322 19, 353 12" stroke="#1c6e5c" stroke-width="1.2" fill="none" />
+    <path d="M 296 11 C 294 3, 304 1, 310 7 C 306 14, 299 15, 296 11 Z" fill="#25734c" />
+    <path d="M 322 15 C 328 7, 339 8, 341 16 C 333 21, 325 19, 322 15 Z" fill="#116466" />
+  </g>
+
+  
+  <rect x="20" y="23" width="48" height="48" rx="13" fill="#ffffff" stroke="#c3d5cb" stroke-width="1.1" />
+  <path d="M 44 59 V 42" stroke="#116466" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M 44 49 C 36 49, 32 43, 33 36 C 41 36, 45 41, 44 49 Z" fill="#25734c" />
+  <path d="M 44 45 C 51 45, 56 39, 55 32 C 48 32, 44 37, 44 45 Z" fill="#116466" />
+
+  
+  <text x="82" y="42" fill="#142220" font-family="-apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, &#39;PingFang SC&#39;, sans-serif" font-size="15.5" font-weight="700">场景 01 · 《梅麓：04:33》</text>
+  <text x="82" y="63" fill="#526b64" font-family="-apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, &#39;PingFang SC&#39;, sans-serif" font-size="12">半山疗养院多页面沉浸叙事</text>
+
+  
+  <text x="326" y="53" text-anchor="end" fill="#116466" font-family="-apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, sans-serif" font-size="17" font-weight="600">↗</text>
+</svg>

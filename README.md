@@ -11,7 +11,19 @@
 [![CSS3](https://img.shields.io/badge/CSS3-Modern%20Layout-172026?style=flat-square&logo=css3&logoColor=white)](https://developer.mozilla.org/docs/Web/CSS)
 [![Vanilla JS](https://img.shields.io/badge/JavaScript-Zero%20Dependency-647379?style=flat-square&logo=javascript&logoColor=white)](https://developer.mozilla.org/docs/Web/JavaScript)
 
-[根站点导航 (`index.html`)](./index.html) · [场景目录 (`scenes/`)](./scenes/) · [本地预览](#-本地运行)
+<div align="center">
+
+<a href="https://asca.shanmao.icu">
+  <img src="./assets/live-banner.svg" alt="在线访问 asca.shanmao.icu" width="680" />
+</a>
+
+<p>
+  <a href="https://asca.shanmao.icu"><strong>根站点主页</strong></a>
+  &nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="https://asca.shanmao.icu/scenes/care-home/chat.html"><strong>场景 01：《梅麓：04:33》</strong></a>
+</p>
+
+</div>
 
 </div>
 

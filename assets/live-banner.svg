@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="148" viewBox="0 0 720 148" fill="none">
+  <defs>
+    
+    <linearGradient id="paper-bg" x1="0" y1="0" x2="720" y2="148" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f9faf7" />
+      <stop offset="55%" stop-color="#f2f6f3" />
+      <stop offset="100%" stop-color="#e7efe9" />
+    </linearGradient>
+
+    
+    <pattern id="window-lattice" width="36" height="36" patternUnits="userSpaceOnUse">
+      
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#116466" stroke-width="0.7" stroke-opacity="0.11" />
+      
+      <path d="M 6 6 H 30 V 30 H 6 Z" fill="none" stroke="#25734c" stroke-width="0.45" stroke-opacity="0.08" />
+      
+      <circle cx="0" cy="0" r="1.3" fill="#116466" fill-opacity="0.14" />
+    </pattern>
+
+    
+    <radialGradient id="lattice-fade" cx="50%" cy="50%" r="55%">
+      <stop offset="35%" stop-color="#ffffff" stop-opacity="1" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.25" />
+    </radialGradient>
+    <mask id="lattice-mask">
+      <rect width="720" height="148" rx="20" fill="url(#lattice-fade)" />
+    </mask>
+
+    
+    <linearGradient id="sage-btn" x1="496" y1="50" x2="682" y2="98" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1e7b70" />
+      <stop offset="100%" stop-color="#115e60" />
+    </linearGradient>
+
+    
+    <linearGradient id="badge-bg" x1="32" y1="38" x2="104" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#e2ede6" />
+    </linearGradient>
+  </defs>
+
+  
+  <rect x="1" y="1" width="718" height="146" rx="20" fill="url(#paper-bg)" stroke="#c8d8cf" stroke-width="1.3" />
+
+  
+  <rect x="2" y="2" width="716" height="144" rx="19" fill="url(#window-lattice)" mask="url(#lattice-mask)" />
+
+  
+  <rect x="9" y="9" width="702" height="130" rx="14" fill="none" stroke="#116466" stroke-width="0.75" stroke-opacity="0.16" />
+
+  
+  <g opacity="0.22">
+    
+    <path d="M 555 2 C 585 26, 635 34, 718 22" stroke="#1c6e5c" stroke-width="1.4" stroke-linecap="round" fill="none" />
+    <path d="M 610 148 C 642 126, 680 122, 718 130" stroke="#25734c" stroke-width="1.2" stroke-linecap="round" fill="none" />
+
+    
+    <path d="M 588 18 C 584 6, 597 2, 606 10 C 602 20, 592 22, 588 18 Z" fill="#25734c" />
+    <path d="M 589 17 L 603 11" stroke="#f5f8f6" stroke-width="0.7" />
+    
+    <path d="M 624 27 C 632 16, 646 18, 648 29 C 638 35, 627 33, 624 27 Z" fill="#116466" />
+    <path d="M 625 27 L 644 28" stroke="#f5f8f6" stroke-width="0.7" />
+    
+    <path d="M 668 25 C 674 12, 690 12, 694 23 C 685 31, 672 30, 668 25 Z" fill="#25734c" />
+    
+    <path d="M 646 132 C 644 120, 658 116, 666 125 C 660 135, 650 136, 646 132 Z" fill="#116466" />
+    
+    <path d="M 684 125 C 692 114, 706 116, 708 127 C 698 133, 688 131, 684 125 Z" fill="#25734c" />
+  </g>
+
+  
+  <rect x="30" y="38" width="72" height="72" rx="18" fill="url(#badge-bg)" stroke="#bfd2c7" stroke-width="1.2" />
+  <rect x="35" y="43" width="62" height="62" rx="13" fill="none" stroke="#116466" stroke-width="0.7" stroke-opacity="0.22" stroke-dasharray="3 2" />
+
+  
+  <path d="M 66 91 V 66" stroke="#116466" stroke-width="2.3" stroke-linecap="round" />
+  
+  <path d="M 66 76 C 54 76, 48 67, 50 56 C 61 56, 67 64, 66 76 Z" fill="#25734c" />
+  <path d="M 65 74 L 53 60" stroke="#e8f1ec" stroke-width="0.9" stroke-linecap="round" />
+  
+  <path d="M 66 70 C 77 70, 84 62, 82 51 C 72 51, 66 59, 66 70 Z" fill="#116466" />
+  <path d="M 67 68 L 79 55" stroke="#e8f1ec" stroke-width="0.9" stroke-linecap="round" />
+
+  
+  <g>
+    
+    <rect x="120" y="41" width="164" height="22" rx="11" fill="#e2ede6" stroke="#c5d7cc" stroke-width="0.8" />
+    <circle cx="133" cy="52" r="3.8" fill="#25734c" />
+    <circle cx="133" cy="52" r="7" fill="#25734c" fill-opacity="0.2" />
+    <text x="144" y="56" fill="#2c5349" font-family="-apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, &#39;PingFang SC&#39;, sans-serif" font-size="11" font-weight="700" letter-spacing="1.1">LIVE · SELF-HOSTED</text>
+
+    
+    <text x="120" y="92" fill="#142220" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="27" font-weight="700" letter-spacing="-0.4">asca.shanmao.icu</text>
+
+    
+    <text x="121" y="113" fill="#526b64" font-family="-apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, &#39;PingFang SC&#39;, sans-serif" font-size="12.5" font-weight="500">Web Interactive Scenes &amp; Narrative Sandbox</text>
+  </g>
+
+  
+  <rect x="498" y="51" width="186" height="46" rx="23" fill="url(#sage-btn)" />
+  <rect x="499" y="52" width="184" height="44" rx="22" fill="none" stroke="#ffffff" stroke-width="0.8" stroke-opacity="0.28" />
+  <text x="591" y="79" text-anchor="middle" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, &#39;PingFang SC&#39;, sans-serif" font-size="14.5" font-weight="600" letter-spacing="0.5">进入在线站点 ↗</text>
+</svg>

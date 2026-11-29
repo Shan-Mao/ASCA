@@ -58,7 +58,7 @@ test('all four messages and every preset preserve the supplied Chinese script ve
     '嗨，看你也在搜城郊疗养院？最近是不是睡得不太好，觉得日子过得太沉了？',
     '我上个月刚去过一家叫‘梅麓’的，环境确实没话说，满院桂花，每天上午十点阳光照在林荫路上，像时间停住了一样。',
     '……因为我留了个心眼，没在官网上点‘预约参观’，也没喝他们晚上八点半送的安神茶。记住，如果只是去看看，千万别让护士帮你反锁房门。',
-    '有些事在聊天室里说不清，他们后台会盯着关键词。我把他们官网和青槐镇本地论坛的旧帖发你，你自己点进去看吧——注意看他们的院史和家属来信。'
+    '有些事在聊天室里说不清，他们后台会盯着关键词。我把他们官网发你，你自己点进去看吧——注意看他们的院史和家属来信。'
   ]);
   assert.deepEqual(ROUNDS.map((round) => round.choices.map((choice) => choice.text)), [
     ['是啊，工作压力太大，想找个安静的山坡院子住几天。', '随便看看，听说半山那边有几家园林疗养院。'],
@@ -343,7 +343,9 @@ test('the rendered fourth-round website card opens a new tab with noopener and k
     timers.tick(1500);
   }
   const pair = elements.get('messages').children.find((element) => element.className === 'chat-link-pair');
-  assert.equal(pair.children.length, 2);
+  assert.equal(pair.children.length, 1, 'Lin only shares the hospital website in private messages');
+  assert.equal(elements.get('reply-label').textContent, '官网链接已送达');
+  assert.equal(elements.get('composer-note').textContent, '官网将在新标签页打开。保持这个聊天室在线。');
   const card = pair.children[0];
   assert.equal(card.href, SITE_CARD.href);
   assert.equal(card.target, '_blank');

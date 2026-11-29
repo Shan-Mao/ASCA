@@ -67,7 +67,7 @@ test('save v2 sanitizes corrupt metadata, clues, endings and run fields', () => 
   assert.equal(save.data.deaths, 0);
   assert.equal(save.data.booked, false);
   assert.deepEqual(save.data.run, {
-    stage: 6, contacts: 0, topics: ['discharge'], evidence: [], tutorialComplete: false, finalComplete: true,
+    stage: 6, contacts: 0, topics: ['discharge'], evidence: [], tutorialComplete: false, nightEchoWithdrawn: false, finalComplete: true,
     cameras: [1], qteResolved: false, hardRound: true, ending: null
   });
 });
@@ -676,6 +676,131 @@ test('safe exit leaves the hospital for the project home without resetting the v
     assert.equal(game.holds.size, 0);
     assert.equal(JSON.stringify(game.save.data), before);
   });
+});
+
+test('only confirming a booking automatically opens the nursing desk', () => {
+  withUi(({ game, groups }) => {
+    game.state.stage = 0;
+    game.save.data.run.stage = 0;
+    game.$('#desk-panel').hidden = true;
+    game.showBookingSMS = () => {};
+    const trigger = uiElement();
+    groups.set('.intake-trigger', [trigger]);
+    game.bind();
+
+    trigger.emit('click');
+    assert.equal(game.$('#intake').open, true);
+    assert.equal(game.save.data.booked, false);
+    assert.equal(game.$('#desk-panel').hidden, true);
+    game.$('#intake-close').emit('click');
+    assert.equal(game.save.data.booked, false);
+    assert.equal(game.$('#desk-panel').hidden, true);
+
+    trigger.emit('click');
+    game.$('#intake-form').emit('submit');
+    assert.equal(game.save.data.booked, true);
+    assert.equal(game.$('#booking-confirmation').open, true);
+    assert.equal(game.$('#intake').open, false);
+    assert.equal(game.$('#desk-panel').hidden, false);
+    assert.equal(game.$('#desk-toggle').getAttribute('aria-expanded'), 'true');
+  });
+});
+
+test('booking blocks an otherwise available escape, survives reopening the receipt, and rejects duplicate hidden submissions', () => {
+  withUi(({ game, groups }) => {
+    game.state.stage = 6;
+    game.save.data.run.stage = 6;
+    game.save.data.run.tutorialComplete = true;
+    game.save.data.run.finalComplete = true;
+    game.save.collect('letter-333');
+    assert.equal(game.state.canEscape, true);
+    game.showBookingSMS = () => {};
+    const trigger = uiElement();
+    groups.set('.intake-trigger', [trigger]);
+    game.bind();
+    trigger.emit('click');
+    game.$('#intake-form').emit('submit');
+    assert.equal(game.state.canEscape, false);
+    assert.equal(game.state.choose('B'), false);
+    assert.equal(game.$('#booking-confirmation').open, true);
+    game.$('#booking-confirmation-close').emit('click');
+    trigger.emit('click');
+    assert.equal(game.$('#booking-confirmation').open, true);
+    assert.equal(game.$('#intake').open, false);
+    game.$('#booking-confirmation-close').emit('click');
+    game.$('#intake-form').emit('submit');
+    assert.equal(game.$('#booking-confirmation').open, false);
+  });
+});
+
+test('both campus map triggers open the shared dialog without booking or collecting extra clues', () => {
+  withUi(({ game, groups }) => {
+    game.state.stage = 0;
+    const links = [uiElement(), uiElement()];
+    groups.set('[data-open-campus-map]', links);
+    game.bind();
+    const before = JSON.stringify(game.save.data);
+    for (const link of links) {
+      link.emit('click');
+      assert.equal(game.$('#campus-map').open, true);
+      game.$('#campus-map-close').emit('click');
+      assert.equal(game.$('#campus-map').open, false);
+    }
+    assert.equal(JSON.stringify(game.save.data), before);
+  });
+});
+
+test('unbooked visitors keep manual desk access without timed private-message prompts', () => {
+  withUi(({ game }) => {
+    game.state.stage = 0;
+    game.stageSince = performance.now() - 23000;
+    game.hintLevel = 0;
+    game.$('#desk-panel').hidden = true;
+    game.$('#desk-whisper').hidden = true;
+    let tones = 0;
+    game.sound.tone = () => { tones++; };
+
+    game.checkHints();
+    assert.equal(game.hintLevel, 1, 'public story hints remain available before booking');
+    assert.equal(game.$('#desk-whisper').hidden, true);
+    assert.equal(tones, 0);
+    game.toggleDesk();
+    assert.equal(game.$('#desk-panel').hidden, false);
+    assert.equal(game.save.data.booked, false, 'manual contact must not create a booking');
+    game.closeDesk();
+
+    game.save.book();
+    game.checkHints();
+    assert.equal(game.$('#desk-whisper').hidden, false);
+    assert.equal(tones, 2);
+    game.checkHints();
+    assert.equal(tones, 2, 'the same stage hint is delivered only once');
+  });
+});
+
+test('leaving and completing patrols only prompt the nursing desk after booking', () => {
+  for (const booked of [false, true]) {
+    withUi(({ game }) => {
+      game.save.data.booked = booked;
+      game.$('#desk-panel').hidden = true;
+      game.$('#desk-whisper').hidden = true;
+      game.leaveRound();
+      assert.equal(game.$('#desk-panel').hidden, !booked);
+      assert.equal(game.suspendedRound, true);
+
+      game.save.data.run.tutorialComplete = true;
+      game.round.phase = 'complete';
+      try {
+        game.completeRound();
+        assert.equal(game.state.stage, 6);
+        assert.equal(game.$('#desk-whisper').hidden, !booked);
+        assert.equal(game.$('#round-complete-continue').hidden, false);
+        assert.equal(game.save.data.booked, booked);
+      } finally {
+        clearTimeout(game.nurseTimer);
+      }
+    });
+  }
 });
 
 test('three distinct desk topics under cross-examination reveal the nurse warning', () => {

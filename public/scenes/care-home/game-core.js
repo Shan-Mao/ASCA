@@ -202,6 +202,7 @@
               topics: [...new Set(Array.isArray(run.topics) ? run.topics.filter((topic) => ['discharge', 'badge', 'tea', 'chairs', 'warning'].includes(topic)) : [])],
               evidence: [...new Set(Array.isArray(run.evidence) ? run.evidence.filter((id) => Object.hasOwn(EVIDENCE, id)) : [])],
               tutorialComplete: run.tutorialComplete === true,
+              nightEchoWithdrawn: run.nightEchoWithdrawn === true,
               finalComplete: run.finalComplete === true,
               cameras: [...new Set(Array.isArray(run.cameras) ? run.cameras.filter((id) => [1, 2, 3, 4].includes(id)) : [])],
               qteResolved: run.qteResolved === true,
@@ -246,7 +247,7 @@
       return true;
     }
 
-    static freshRun() { return { stage: 0, contacts: 0, topics: [], evidence: [], tutorialComplete: false, finalComplete: false, cameras: [], qteResolved: false, hardRound: false, ending: null }; }
+    static freshRun() { return { stage: 0, contacts: 0, topics: [], evidence: [], tutorialComplete: false, nightEchoWithdrawn: false, finalComplete: false, cameras: [], qteResolved: false, hardRound: false, ending: null }; }
     book() { this.data.booked = true; this.persist(); }
     newVisit() { this.data.clues = []; this.data.booked = false; this.data.run = SaveManager.freshRun(); return this.persist(); }
   }
@@ -795,7 +796,7 @@
       this.startSystemEffects();
       if (this.state.ending && this.page === 'night') this.startCinema(this.state.ending);
       else if (this.state.stage === 6 && this.page === 'night') this.scrollTo('#epilogue');
-      else if (this.suspendedRound) { this.openDesk(); }
+      else if (this.suspendedRound && this.save.data.booked) { this.openDesk(); }
     }
 
     text(selector, value) { const node = this.$(selector); if (node && node.textContent !== value) node.textContent = value; }
@@ -891,16 +892,15 @@
         this.$('#application-dialog').close();
         this.collectContract(origin);
       });
-      document.querySelectorAll('.intake-trigger').forEach((button) => button.addEventListener('click', () => this.openDialog('#intake')));
+      document.querySelectorAll('.intake-trigger').forEach((button) => button.addEventListener('click', () => {
+        this.save.refresh?.();
+        this.openDialog(this.save.data.booked ? '#booking-confirmation' : '#intake');
+      }));
       this.$('#intake-close')?.addEventListener('click', () => this.$('#intake').close());
-      this.$('#intake-confirm')?.addEventListener('click', () => {
-        this.save.book();
-        this.$('#intake').close();
-        this.renderDesk();
-        this.checkEvidence();
-        this.notice('参观预约已在本机登记。值班台将为你保留 0333；本轮出口已归入“长期静养”。');
-        this.showBookingSMS();
-      });
+      this.$('#intake-form')?.addEventListener('submit', (event) => { event.preventDefault(); this.confirmBooking(); });
+      this.$('#booking-confirmation-close')?.addEventListener('click', () => this.$('#booking-confirmation').close());
+      document.querySelectorAll('[data-open-campus-map]').forEach((link) => link.addEventListener('click', (event) => { event.preventDefault(); this.openDialog('#campus-map'); }));
+      this.$('#campus-map-close')?.addEventListener('click', () => this.$('#campus-map').close());
       document.querySelectorAll('[data-camera]').forEach((button) => button.addEventListener('click', () => this.openCamera(Number(button.dataset.camera))));
       this.$('#camera-close')?.addEventListener('click', () => this.closeCamera());
       this.$('#start-round')?.addEventListener('click', () => this.startRound());
@@ -961,7 +961,9 @@
       this.$('#desk-toggle')?.addEventListener('click', () => this.toggleDesk());
       this.$('#desk-close')?.addEventListener('click', () => this.closeDesk(true));
       this.$('#notebook-toggle')?.addEventListener('click', () => this.openNotebook());
+      this.$('#notebook-size-toggle')?.addEventListener('click', () => this.setNotebookCollapsed(!this.notebookCollapsed));
       this.$('#notebook-close')?.addEventListener('click', () => this.closeNotebook());
+      this.syncNotebookDock();
       document.querySelectorAll('[data-open-gallery]').forEach((button) => button.addEventListener('click', () => {
         if (this.isRoundActive()) this.pauseRound();
         this.closeDesk();
@@ -1037,6 +1039,19 @@
       this.closeDesk();
       const dialog = this.$(selector);
       if (!dialog.open) dialog.showModal();
+    }
+
+    confirmBooking() {
+      if (!this.$('#intake')?.open || this.state.ending || this.body.classList.contains('round-active')) return;
+      this.save.book();
+      this.$('#intake').close();
+      this.renderDesk();
+      this.openDesk();
+      this.checkEvidence();
+      const confirmation = this.$('#booking-confirmation');
+      if (confirmation && !confirmation.open) confirmation.showModal();
+      this.notice('试住预约已在本机登记。B区 0333 号床位已分配，本轮绿色逃生出口已关闭。');
+      this.showBookingSMS();
     }
 
     toggleLamp() {
@@ -1386,7 +1401,7 @@
         '脚步声已经远去。门后的访客状态单，需要您在天亮前确认。'
       ];
       if (elapsed >= 15000 && this.hintLevel < 1) { this.text('#ticker-hint', hints[this.state.stage]); this.hintLevel = 1; }
-      if (elapsed >= 22000 && this.hintLevel < 2) {
+      if (this.save.data.booked && elapsed >= 22000 && this.hintLevel < 2) {
         this.hintLevel = 2;
         this.text('#desk-whisper-copy', `王护士：${hints[this.state.stage]}`);
         this.show('#desk-whisper');
@@ -1590,7 +1605,7 @@
     isRoundActive() { return [2, 5].includes(this.state.stage) && this.round && !this.round.paused && ['safe', 'warning', 'red'].includes(this.round.phase); }
 
     isolateRound(active) {
-      document.querySelectorAll('#main > *, .masthead, .utility, .desk, .notebook-toggle').forEach((node) => {
+      document.querySelectorAll('#main > *, .masthead, .utility, .desk, .notebook-dock').forEach((node) => {
         if (node.id !== 'descent') node.inert = active;
       });
       document.querySelectorAll('.tools button:not([data-open-gallery]), .tools a').forEach((node) => { node.inert = active; });
@@ -1741,7 +1756,7 @@
       this.$('#descent')?.classList.remove('is-active');
       this.renderStage();
       this.scrollTo(this.state.stage === 2 ? '#first-night-note' : '#observation');
-      this.openDesk();
+      if (this.save.data.booked) this.openDesk();
       this.renderDesk();
     }
 
@@ -1789,12 +1804,14 @@
       this.renderRound();
       this.renderEndingChoices();
       this.sound.doorLatch();
-      const message = '脚步声已经远去。推开 0333 号房门，在天亮前确认访客状态单。';
-      this.text('#desk-whisper-copy', message);
-      this.$('#desk-toggle')?.classList.add('is-urgent');
-      this.show('#desk-whisper');
-      clearTimeout(this.nurseTimer);
-      this.nurseTimer = setTimeout(() => this.show('#desk-whisper', false), 12000);
+      if (this.save.data.booked) {
+        const message = '脚步声已经远去。推开 0333 号房门，在天亮前确认访客状态单。';
+        this.text('#desk-whisper-copy', message);
+        this.$('#desk-toggle')?.classList.add('is-urgent');
+        this.show('#desk-whisper');
+        clearTimeout(this.nurseTimer);
+        this.nurseTimer = setTimeout(() => this.show('#desk-whisper', false), 12000);
+      }
       this.$('#descent').scrollIntoView({ behavior: 'instant', block: 'start' });
       this.$('#round-complete-continue').focus({ preventScroll: true });
     }
@@ -2037,6 +2054,29 @@
       (clue?.rules || []).forEach((text) => { const item = document.createElement('li'); item.textContent = text; rules.append(item); });
     }
 
+    setNotebookCollapsed(collapsed, persist = true) {
+      this.notebookCollapsed = collapsed;
+      this.$('#notebook-dock')?.setAttribute('data-collapsed', String(collapsed));
+      this.show('#notebook-toggle-label', !collapsed);
+      const button = this.$('#notebook-size-toggle');
+      button?.setAttribute('aria-expanded', String(!collapsed));
+      button?.setAttribute('aria-label', collapsed ? '展开手账按钮' : '缩小手账按钮');
+      this.text('#notebook-size-toggle span', collapsed ? '>' : '<');
+      if (persist) {
+        try { window.localStorage.setItem(NOTEBOOK_DOCK_KEY, String(collapsed)); }
+        catch { /* keep the current page usable when storage is blocked */ }
+      }
+      if (this.clueFlights?.size) this.retargetClueFlights();
+    }
+
+    syncNotebookDock() {
+      if (!this.$?.('#notebook-dock')) return;
+      let collapsed = this.notebookCollapsed ?? true;
+      try { collapsed = window.localStorage.getItem(NOTEBOOK_DOCK_KEY) !== 'false'; }
+      catch { /* retain the local choice when storage is blocked */ }
+      this.setNotebookCollapsed(collapsed, false);
+    }
+
     openNotebook() {
       const dialog = this.$('#visitor-notebook');
       if (!dialog) return;
@@ -2206,8 +2246,9 @@
     }
 
     bindSharedState() {
-      const refresh = () => this.refreshSharedState();
+      const refresh = () => { this.refreshSharedState(); this.syncNotebookDock(); };
       window.addEventListener('storage', (event) => {
+        if (event.key === NOTEBOOK_DOCK_KEY) this.syncNotebookDock();
         if (event.key === AUDIO_KEY || event.key === null) { this.audioPreference = readAudioPreference(); this.syncAudioPreference(); }
         else if (event.key === AUDIO_OWNER_KEY) {
           try {
@@ -2323,6 +2364,7 @@
     }
 
     async toggleSharedAudio() {
+      if (!HOSPITAL_PAGES.includes(this.page)) { this.syncAudioPreference(); return; }
       const enabled = !this.audioPreference.enabled;
       this.audioPreference = { enabled, updatedAt: Date.now() };
       try {
@@ -2341,7 +2383,7 @@
     }
 
     syncAudioPreference(gesture = false) {
-      if (!this.audioPreference.enabled) {
+      if (!HOSPITAL_PAGES.includes(this.page) || !this.audioPreference.enabled) {
         if (this.sound.enabled) { this.sound.enabled = false; this.sound.suspend(); }
         this.renderSound(false);
         return;
@@ -2455,6 +2497,8 @@
   const SharedSaveManager = shared.createSharedSaveManager(SaveManager);
   const AUDIO_KEY = 'meilu_audio_settings';
   const AUDIO_OWNER_KEY = 'meilu_audio_owner';
+  const NOTEBOOK_DOCK_KEY = 'meilu_notebook_collapsed';
+  const HOSPITAL_PAGES = Object.freeze(['home', 'care', 'about', 'letters', 'archive', 'night', 'staff']);
   function readAudioPreference() {
     try { const value = JSON.parse(window.localStorage.getItem(AUDIO_KEY)); return { enabled: value?.enabled === true, updatedAt: Number(value?.updatedAt) || 0 }; }
     catch { return { enabled: false, updatedAt: 0 }; }
@@ -2467,8 +2511,11 @@
     if (mount && window.MeiluSharedUI) {
       const prefix = ['home', 'chat'].includes(document.body.dataset.page) ? './' : '../';
       mount.innerHTML = window.MeiluSharedUI.replaceAll('./assets/', prefix + 'assets/');
-      if (document.body.dataset.page === 'chat') {
-        mount.querySelectorAll('.desk, #notebook-toggle, #visitor-notebook').forEach((node) => node.remove());
+      if (!HOSPITAL_PAGES.includes(document.body.dataset.page)) {
+        mount.querySelectorAll('[data-sound-toggle]').forEach((node) => node.remove());
+      }
+      if (['chat', 'forum'].includes(document.body.dataset.page)) {
+        mount.querySelectorAll('.desk').forEach((node) => node.remove());
       }
     }
     window.meiluGame = new MeiluGame();

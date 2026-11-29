@@ -35,12 +35,12 @@
       </nav>
       <nav class="direct-list" aria-label="在线私信">
         <h2>在线私信 <span>14 人</span></h2>
-        <button type="button" class="nav-item direct-item is-current" data-view="private" aria-current="page" aria-controls="conversation"><span class="avatar" aria-hidden="true">林<i class="presence"></i></span><span><strong>@林间听风</strong><small>置顶私信 · 在线</small></span><span class="room-dot" aria-hidden="true"></span></button>
+        <button type="button" class="nav-item direct-item is-current" data-view="private" aria-current="page" aria-controls="conversation"><span class="avatar" aria-hidden="true">林<i id="contact-presence" class="presence"></i></span><span><strong>@林间听风</strong><small id="contact-signature">置顶私信 · 在线</small></span><span id="contact-room-dot" class="room-dot" aria-hidden="true"></span></button>
         <button type="button" class="nav-item direct-item" data-view="visitor-12" aria-controls="conversation"><span class="avatar avatar-ochre" aria-hidden="true">12<i class="presence"></i></span><span><strong>匿名访客 12</strong><small>在线 · 可查看私信</small></span></button>
         <button type="button" class="nav-item direct-item" data-view="visitor-03" aria-controls="conversation"><span class="avatar avatar-slate" aria-hidden="true">03<i class="presence"></i></span><span><strong>匿名访客 03</strong><small>在线 · 可查看私信</small></span></button>
         <p class="other-members">另有 11 位访客在房间内</p>
       </nav>
-      <div class="sidebar-foot"><span class="presence" aria-hidden="true"></span><span>虚构情景 · 预设对话</span><a href="./index.html" target="_blank" rel="noopener" aria-label="在新标签页打开梅麓疗养院官网">梅麓官网 ↗</a></div>
+      <div class="sidebar-foot"><span class="presence" aria-hidden="true"></span><span>虚构情景 · 预设对话</span></div>
     </aside>
     <button class="sidebar-backdrop" id="sidebar-backdrop" type="button" aria-label="关闭频道列表" hidden></button>
     <main class="chat-main" id="conversation" tabindex="-1">
@@ -67,6 +67,6 @@
   </div>
   <div id="game-ui"></div>
   <dialog id="chat-lightbox" class="chat-lightbox" aria-label="照片放大预览"><button id="chat-lightbox-close" type="button" aria-label="关闭照片预览">×</button><img id="chat-lightbox-image" alt=""><p id="chat-lightbox-caption"></p></dialog>
-  <noscript><p class="noscript-note">聊天室需要 JavaScript。<a href="./index.html" target="_blank" rel="noopener">也可在新标签页直接进入疗养院</a>。</p></noscript>
+  <noscript><p class="noscript-note">聊天室需要 JavaScript，请启用后继续对话。</p></noscript>
 </body>
 </html>

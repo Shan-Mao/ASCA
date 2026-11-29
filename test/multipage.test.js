@@ -81,8 +81,8 @@ function expandedPage(file) {
   const mount = mounts[0];
   const prefix = ['index.html', 'chat.html'].includes(file) ? './' : '../';
   let shared = sharedUi().replaceAll('./assets/', `${prefix}assets/`);
-  if (file === 'chat.html') {
-    const excluded = markup(shared).nodes.filter((node) => hasClass(node, 'desk') || ['notebook-toggle', 'visitor-notebook'].includes(node.attrs.id));
+  if (['chat.html', 'pages/forum.html'].includes(file)) {
+    const excluded = markup(shared).nodes.filter((node) => hasClass(node, 'desk'));
     for (const node of excluded.sort((left, right) => right.start - left.start)) shared = shared.slice(0, node.start) + shared.slice(node.end);
   }
   return markup(html.slice(0, mount.end) + shared + html.slice(mount.end));
@@ -184,9 +184,9 @@ test('shared state, UI, audio and core execute once in dependency order on every
     assert.ok(!positions.has('app.js') || positions.get('game-core.js') < positions.get('app.js'), `${file}: compatibility entry must follow the core`);
     const mount = doc.nodes.filter((node) => node.attrs.id === 'game-ui');
     assert.equal(mount.length, 1, `${file}: incorrect shared gameplay UI mount count`);
-    for (const id of ['desk-panel', 'notebook-toggle', 'visitor-notebook', 'reset-dialog', 'intake']) {
+    for (const id of ['desk-panel', 'notebook-dock', 'notebook-toggle-label', 'notebook-size-toggle', 'notebook-count', 'notebook-toggle', 'visitor-notebook', 'reset-dialog', 'intake']) {
       assert.equal(Boolean(byId(doc, id)), false, `${file}: #${id} must live in shared-ui.js rather than being duplicated`);
-      const expected = file !== 'chat.html' || !['desk-panel', 'notebook-toggle', 'visitor-notebook'].includes(id);
+      const expected = id !== 'desk-panel' || !['chat.html', 'pages/forum.html'].includes(file);
       assert.equal(Boolean(byId(expandedPage(file), id)), expected, `${file}: unexpected shared component #${id}`);
     }
   }
@@ -221,12 +221,14 @@ test('main navigation and forward links use real channel URLs with safe new-tab 
   }
 });
 
-test('chat shortcuts keep the conversation open when entering the hospital', () => {
-  const doc = markup(read('chat.html'));
-  const entries = doc.nodes.filter((node) => node.tag === 'a' && node.attrs.href
-    && pageFile(urlFor(node.attrs.href, 'chat.html')) === 'index.html');
-  assert.equal(entries.length, 2, 'chat must retain its visible and no-script hospital shortcuts');
-  for (const link of entries) checkNewTab(link, `chat.html → ${link.attrs.href}`);
+test('chat and community chrome provide no shortcuts into the hospital', () => {
+  for (const file of ['chat.html', 'pages/forum.html']) {
+    const doc = expandedPage(file);
+    const entries = doc.nodes.filter((node) => node.tag === 'a' && node.attrs.href
+      && [...PAGES, 'pages/staff.html'].includes(pageFile(urlFor(node.attrs.href, file))));
+    assert.equal(entries.length, 0, `${file}: hospital entry belongs in the shared chat message`);
+    assert.equal(Boolean(byId(doc, 'desk-panel')), false, `${file}: the desk must not expose hospital shortcuts`);
+  }
 });
 
 test('each subpage has a breadcrumb and an explicit return to the hospital home', () => {
@@ -333,17 +335,20 @@ test('letter and archive navigation have separate destinations on every hospital
   assert.ok(byId(letters, 'start-tutorial'));
 });
 
-test('chat bootstrap removes hospital desk and notebook before constructing the controller', () => {
+test('bootstrap preserves notebooks and removes hospital controls outside the hospital before constructing the controller', () => {
   const core = read('game-core.js');
   const start = core.indexOf("  if (typeof document !== 'undefined' && document.body?.dataset.page) {");
+  const hospitalPages = core.match(/  const HOSPITAL_PAGES = [^\n]+/)[0];
   assert.ok(start > 0);
-  for (const page of ['chat', 'home', 'archive']) {
+  for (const page of ['chat', 'forum', 'home', 'archive', 'staff']) {
     const removed = [];
+    const expected = ['chat', 'forum'].includes(page) ? ['sound', 'desk'] : [];
     const mount = {
       innerHTML: '',
       querySelectorAll(selector) {
-        assert.equal(selector, '.desk, #notebook-toggle, #visitor-notebook');
-        return ['desk', 'notebook-toggle', 'visitor-notebook'].map((id) => ({ remove() { removed.push(id); } }));
+        if (selector === '[data-sound-toggle]') return [{ remove() { removed.push('sound'); } }];
+        assert.equal(selector, '.desk', 'the notebook dock and dialog must remain mounted');
+        return [{ remove() { removed.push('desk'); } }];
       }
     };
     let constructions = 0;
@@ -354,12 +359,12 @@ test('chat bootstrap removes hospital desk and notebook before constructing the 
       MeiluGame: class {
         constructor() {
           constructions += 1;
-          assert.equal(removed.length, page === 'chat' ? 3 : 0);
+          assert.deepEqual(removed, expected);
           this.save = { refresh() {}, data: { clues: [], run: {} } };
         }
       }
     };
-    vm.runInNewContext('(function () {' + core.slice(start), sandbox);
+    vm.runInNewContext('(function () {' + hospitalPages + '\n' + core.slice(start), sandbox);
     assert.equal(constructions, 1);
     assert.ok(mount.innerHTML.includes('id="ending-gallery"'));
   }

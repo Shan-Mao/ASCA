@@ -7,6 +7,7 @@
 }(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this, function (root) {
   'use strict';
 
+  const roles = typeof module === 'object' && module.exports ? require('./role-state.js') : root.MeiluRoles;
   const MESSAGE_LIMIT = 60;
   const DEATH_LIMIT = 999999;
   let identities = 0;
@@ -144,30 +145,38 @@
         const scan = this._read();
         const records = [local, ...scan.records];
         let epoch = previousEpoch;
+        let resetAt = { number: 0, id: '' };
         for (const candidate of [...scan.epochs, ...records.map((record) => record.epoch)]) {
           if (compareEpoch(candidate, epoch) > 0) epoch = candidate;
+          if (epochValid(candidate.resetAt) && compareEpoch(candidate.resetAt, candidate) <= 0 && compareEpoch(candidate.resetAt, resetAt) > 0) resetAt = candidate.resetAt;
         }
+        epoch = { ...epoch };
+        if (resetAt.number > 0) epoch.resetAt = { number: resetAt.number, id: resetAt.id };
+        const retained = records.filter((record) => compareEpoch(record.epoch, resetAt) >= 0);
         const active = records.filter((record) => compareEpoch(record.epoch, epoch) === 0);
         const data = sanitize(null);
         const counts = Object.create(null);
         let base = 0;
-        for (const record of records) {
+        for (const record of retained) {
           base = Math.max(base, record.base);
           for (const [id, count] of Object.entries(record.counts)) counts[id] = Math.max(counts[id] || 0, count);
         }
         data.deaths = Object.values(counts).reduce((total, count) => Math.min(DEATH_LIMIT, total + count), base);
-        data.endings = union(records.flatMap((record) => record.data.endings));
+        data.endings = union(retained.flatMap((record) => record.data.endings));
         data.clues = union(active.flatMap((record) => record.data.clues));
         data.booked = active.some((record) => record.data.booked);
         for (const key of Object.keys(data.run)) {
           const values = active.map((record) => record.data.run[key]);
-          if (key === 'ending') data.run[key] = union(values.filter(Boolean))[0] || null;
+          if (key === 'ending') data.run[key] = values.includes('H') ? 'H' : union(values.filter(Boolean))[0] || null;
           else if (Array.isArray(data.run[key])) data.run[key] = union(values.flat());
           else if (typeof data.run[key] === 'boolean') data.run[key] = values.some(Boolean);
           else if (typeof data.run[key] === 'number') data.run[key] = Math.max(data.run[key], ...values);
         }
         // A single total ordering also resolves genuinely concurrent endings:
         // A < B < C. Null/older checkpoints cannot erase a chosen ending.
+        if (roles && data.patientRun) {
+          Object.assign(data, roles.joinPerspectives(active.map((record) => record.data), data.clues));
+        }
         const messages = new Map();
         const allOrders = Object.create(null);
         for (const record of active) {
@@ -193,6 +202,7 @@
           }
           for (const [key, value] of Object.entries(data)) {
             if (key === 'run') continue;
+            if (key === 'patientRun' && this.data.patientRun) { Object.assign(this.data.patientRun, value); continue; }
             if (Array.isArray(value) && Array.isArray(this.data[key])) this.data[key].splice(0, this.data[key].length, ...value);
             else this.data[key] = value;
           }
@@ -242,7 +252,7 @@
         }
       }
 
-      collect(id) { this.refresh(); return super.collect(id); }
+      collect(id, role = null) { this.refresh(); return super.collect(id, role); }
       die() { this.refresh(); return super.die(); }
       book() { this.refresh(); return super.book(); }
       unlock(id) { this.refresh(); return super.unlock(id); }
@@ -259,14 +269,26 @@
         return { ...message };
       }
 
-      newVisit() {
+      newVisit(clearAll = false) {
         this.refresh();
+        const resetAt = this._record.epoch.resetAt;
         this._record.epoch = { number: this._record.epoch.number + 1, id: identity() };
+        if (clearAll) {
+          this._record.epoch.resetAt = { ...this._record.epoch };
+          this._record.base = 0; this._record.counts = Object.create(null); this._seenDeaths = 0;
+          this.data.deaths = 0; this.data.endings = [];
+        } else if (resetAt) this._record.epoch.resetAt = { ...resetAt };
         this._record.orders = Object.create(null);
         this.data.run = sanitize(null).run;
         this.data.clues = [];
         this.data.booked = false;
         this.data.messages = [];
+        if (roles && this.data.patientRun) {
+          this.data.enrolled = false;
+          this.data.roleChoice = roles.sanitizeRoleChoice(null);
+          this.data.patientRun = roles.freshPatientRun();
+          this.data.clueSources = {};
+        }
         return this.persist();
       }
     };

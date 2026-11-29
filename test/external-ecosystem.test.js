@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 const { SaveManager, SharedSaveManager, GameState, MeiluGame, CLUES, EVIDENCE } = require('../public/scenes/care-home/game-core.js');
 const { validCode, decodedCode } = require('../public/scenes/care-home/external.js');
 const { CHANNELS, STICKERS } = require('../public/scenes/care-home/chat.js');
@@ -34,6 +35,8 @@ test('external and chat evidence joins across tabs without expanding the eightee
     const second = controller(new SharedSaveManager(storage));
     assert.equal(first.collectEvidence('chat-rumor'), true);
     assert.equal(second.collectEvidence('forum-history'), true);
+    assert.equal(second.collectEvidence('staff-pharmacy'), false, 'patient evidence cannot grant employee collection permissions');
+    second.role = 'nurse'; second.save.data.enrolled = true; second.save.persist();
     assert.equal(second.collectEvidence('staff-pharmacy'), true);
     first.save.refresh();
     assert.deepEqual(first.save.data.clues, ['archive-1971', 'nutrition-record']);
@@ -49,6 +52,82 @@ test('external and chat evidence joins across tabs without expanding the eightee
     assert.deepEqual(first.save.data.run.evidence, []);
     assert.deepEqual(first.save.data.clues, []);
   } finally { if (previous === undefined) delete global.window; else global.window = previous; }
+});
+
+test('the sixth-floor warning remains collectible before or after unfolding the seventh floor', () => {
+  const previous = global.window;
+  global.window = { dispatchEvent() {} };
+  try {
+    const html = fs.readFileSync(path.join(scene, 'pages/forum.html'), 'utf8');
+    const sixth = html.match(/<button\b[^>]*data-evidence="([^"]+)"[^>]*aria-label="收藏六楼的警告"[^>]*>/)?.[1];
+    const seventh = html.match(/<summary\b[^>]*data-evidence="([^"]+)"/)?.[1];
+    assert.ok(sixth);
+    assert.ok(seventh);
+    assert.notEqual(sixth, seventh, 'different posts must not consume each other’s collection action');
+    assert.match(EVIDENCE[sixth].title, /6 楼/);
+    assert.match(EVIDENCE[sixth].text, /别去！千万别签试住单！/);
+    assert.match(EVIDENCE[sixth].text, /一楼出院窗口早就拆了/);
+    assert.match(EVIDENCE[seventh].title, /7 楼/);
+    for (const order of [[sixth, seventh], [seventh, sixth]]) {
+      const storage = new Storage();
+      const game = controller(new SharedSaveManager(storage));
+      for (const source of order) assert.equal(game.collectEvidence(source), true);
+      assert.equal(game.collectEvidence(sixth), false);
+      assert.equal(game.flights.length, 2);
+      const restored = new SharedSaveManager(storage);
+      assert.deepEqual(new Set(restored.data.run.evidence), new Set(order));
+      assert.deepEqual(restored.data.clues, ['night-contract']);
+      assert.equal(Object.keys(CLUES).length, 18);
+    }
+  } finally { if (previous === undefined) delete global.window; else global.window = previous; }
+});
+
+test('the sixth-floor button shows collection, restores it on reload and clears it for a new visit', () => {
+  const html = fs.readFileSync(path.join(scene, 'pages/forum.html'), 'utf8');
+  const markup = html.match(/<button\b[^>]*aria-label="收藏六楼的警告"[^>]*>([^<]+)<\/button>/);
+  assert.ok(markup);
+  const source = markup[0].match(/data-evidence="([^"]+)"/)[1];
+  const filedLabel = markup[0].match(/data-filed-label="([^"]+)"/)?.[1];
+  const storage = new Storage();
+  const save = new SharedSaveManager(storage);
+  const script = fs.readFileSync(path.join(scene, 'external.js'), 'utf8');
+  function page(currentSave) {
+    const listeners = new Map();
+    const attributes = new Map();
+    const button = {
+      tagName: 'BUTTON', textContent: markup[1], dataset: { evidence: source, filedLabel },
+      classList: { toggle() {} },
+      setAttribute(name, value) { attributes.set(name, value); },
+      addEventListener(name, action) { listeners.set(`button:${name}`, action); }
+    };
+    const game = {
+      save: currentSave,
+      collectEvidence(id) {
+        if (currentSave.data.run.evidence.includes(id)) return;
+        currentSave.data.run.evidence.push(id);
+        currentSave.collect(EVIDENCE[id].clue);
+        currentSave.persist();
+      }
+    };
+    vm.runInNewContext(script, {
+      document: { querySelector: () => null, querySelectorAll: () => [button] },
+      window: { meiluGame: game, addEventListener(name, action) { listeners.set(name, action); } }
+    });
+    return { button, attributes, listeners };
+  }
+  const first = page(save);
+  assert.equal(first.button.textContent, '收藏这条警告');
+  first.listeners.get('button:click')();
+  assert.equal(first.button.textContent, '已收藏这条警告');
+  assert.equal(first.attributes.get('aria-pressed'), 'true');
+  const restored = new SharedSaveManager(storage);
+  const reopened = page(restored);
+  assert.equal(reopened.button.textContent, '已收藏这条警告');
+  assert.equal(reopened.attributes.get('aria-pressed'), 'true');
+  restored.newVisit();
+  reopened.listeners.get('focus')();
+  assert.equal(reopened.button.textContent, '收藏这条警告');
+  assert.equal(reopened.attributes.get('aria-pressed'), 'false');
 });
 
 test('evidence sources are whitelisted on reload and every source resolves to a valid main clue', () => {

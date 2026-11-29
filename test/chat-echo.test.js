@@ -77,6 +77,44 @@ function fixture(storage = new MapStorage(), loaded = true) {
   return { storage, save, writer, doc, host, chat, elements, nav, tick, timers, callbacks, collect, photos, text };
 }
 
+test('restart stays enabled in every channel and requests a confirmed full game reset', () => {
+  const f = fixture(); let requested = false;
+  try {
+    f.collect(9); f.writer.book(); f.writer.die(); f.writer.unlock('C'); f.save.refresh();
+    const before = JSON.stringify(f.save.data);
+    f.host.meiluGame.newVisit = (clearAll) => { requested = clearAll; };
+    for (const view of ['private', 'sleepless', 'reviews', 'visitor-12', 'visitor-03']) {
+      f.chat.switchView(view);
+      assert.equal(f.elements.get('restart-chat').disabled, false);
+      f.elements.get('restart-chat').emit('click');
+      assert.equal(requested, true);
+      assert.equal(JSON.stringify(f.save.data), before, 'opening confirmation does not erase progress');
+    }
+    f.writer.newVisit(true); f.host.emit('storage', { key: SharedSaveManager.EPOCH_KEY });
+    assert.equal(f.chat.conversation.getState().round, 0);
+    assert.equal(f.save.data.booked, false); assert.equal(f.save.data.deaths, 0);
+    assert.deepEqual(f.save.data.endings, []); assert.deepEqual(f.save.data.clues, []);
+    assert.doesNotMatch(f.text(), /别信官网的满意度|MEILU_007/);
+    assert.equal(f.elements.get('contact-presence').classList.contains('is-offline'), false);
+    assert.equal(f.chat.conversation.choose('A', 0), true); f.tick(1500);
+    assert.equal(f.chat.conversation.getState().round, 1);
+  } finally { f.chat.destroy(); }
+});
+
+test('shared reset clears channel replies, used choices and pending callbacks', () => {
+  const f = fixture();
+  try {
+    f.chat.switchView('sleepless');
+    const reply = f.elements.get('reply-options').children.find((node) => node.textContent === '+1，连续一周凌晨三点才睡着');
+    reply.emit('click'); const stale = f.callbacks.at(-1);
+    f.writer.newVisit(true); f.host.emit('storage', { key: SharedSaveManager.EPOCH_KEY });
+    assert.equal(f.timers.size, 0);
+    f.chat.switchView('sleepless'); stale(); f.tick(2000);
+    assert.doesNotMatch(f.text(), /抱抱，同一片天花板下还有我们|\+1，连续一周凌晨三点才睡着/);
+    assert.ok(f.elements.get('reply-options').children.some((node) => node.textContent === '+1，连续一周凌晨三点才睡着'));
+  } finally { f.chat.destroy(); }
+});
+
 test('echo eligibility starts at nine clues or a completed first patrol, with a bundled photo', () => {
   assert.equal(hasNightEcho({ clues: Array(8), run: {} }), false);
   assert.equal(hasNightEcho({ clues: Array(9), run: {} }), true);
@@ -164,7 +202,9 @@ test('reset cancels old callbacks, restores online state and lets the next visit
     assert.equal(f.elements.get('contact-signature').textContent, '置顶私信 · 在线');
     assert.equal(f.elements.get('contact-presence').classList.contains('is-offline'), false);
     assert.ok(f.nav.every((button) => !button.classList.contains('has-new-message')));
-    f.collect(9); assert.equal(f.photos().length, 1);
+    assert.equal(f.chat.conversation.getState().round, 0);
+    assert.equal(f.nav.find((button) => button.dataset.view === 'private').attributes.get('aria-current'), 'page');
+    f.chat.switchView('sleepless'); f.collect(9); assert.equal(f.photos().length, 1);
     f.chat.destroy(); f.tick(10000); stale();
     assert.equal(f.save.data.run.nightEchoWithdrawn, false);
     assert.equal(f.timers.size, 0);

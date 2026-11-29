@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const { MeiluGame, SaveManager, GameState, CLUES, EVIDENCE } = require('../public/scenes/care-home/app.js');
+const { MeiluGame, SaveManager, SharedSaveManager, GameState, CLUES, EVIDENCE } = require('../public/scenes/care-home/app.js');
 
 function element() {
   const attributes = new Map();
@@ -34,6 +34,7 @@ function notebook(run) {
   const nodes = new Map();
   const game = Object.assign(Object.create(MeiluGame.prototype), {
     save: new SaveManager(), clueFlights: new Map(),
+    refreshSharedState() {},
     $(selector) {
       if (selector.endsWith(' span')) return this.$(selector.slice(0, -5)).querySelector('span');
       if (!nodes.has(selector)) nodes.set(selector, element());
@@ -283,6 +284,73 @@ test('notebook dock follows cross-tab storage changes, focus and storage clear',
     if (previousWindow === undefined) delete global.window; else global.window = previousWindow;
   }
 }));
+
+for (const event of ['storage', 'focus', 'pageshow', 'visibilitychange', 'openNotebook']) {
+  test(`notebook refreshes remote clues and excerpts on ${event} without reloading`, () => notebook((game) => {
+    const previousWindow = global.window;
+    const values = new Map();
+    const windowListeners = new Map();
+    const documentListeners = new Map();
+    let writes = 0;
+    const storage = {
+      get length() { return values.size; },
+      key: (index) => [...values.keys()][index] ?? null,
+      getItem: (key) => values.get(key) ?? null,
+      setItem(key, value) { values.set(key, value); writes += 1; }
+    };
+    global.window = {
+      localStorage: storage,
+      addEventListener(name, action) { windowListeners.set(name, action); }
+    };
+    global.document.addEventListener = (name, action) => documentListeners.set(name, action);
+    global.document.hidden = false;
+    Object.assign(game, {
+      save: new SharedSaveManager(storage), page: 'home',
+      refreshSharedState: MeiluGame.prototype.refreshSharedState,
+      renderStage() {}, resumeActivity() {}, syncAudioPreference() {},
+      isRoundActive: () => false
+    });
+    game.state = new GameState(game.save);
+    game.sharedVisitId = game.save.visitId;
+    game.sharedSignature = JSON.stringify(game.save.data);
+    const remote = new SharedSaveManager(storage);
+    const refresh = () => {
+      if (event === 'openNotebook') game.openNotebook();
+      else if (event === 'visibilitychange') documentListeners.get(event)();
+      else windowListeners.get(event)({ key: `${SaveManager.KEY}:shared:remote` });
+    };
+    try {
+      game.renderMeta();
+      game.bindSharedState();
+      if (event !== 'openNotebook') game.$('#visitor-notebook').showModal();
+      remote.collect('nutrition-record');
+      assert.equal(game.$('#notebook-count').textContent, '0/18');
+      if (event === 'visibilitychange') {
+        global.document.hidden = true;
+        refresh();
+        assert.equal(game.$('#notebook-count').textContent, '0/18', 'hidden pages wait until they become visible');
+        global.document.hidden = false;
+      }
+      const writesBeforeRefresh = writes;
+      refresh();
+      assert.equal(game.$('#notebook-count').textContent, '1/18');
+      assert.equal(game.$('#notebook-index').children.length, 1);
+      assert.equal(game.$('#notebook-title').textContent, CLUES['nutrition-record'].title);
+      assert.equal(game.$('#notebook-excerpt').textContent, CLUES['nutrition-record'].text);
+      assert.equal(game.$('#visitor-notebook').open, true);
+      assert.equal(writes, writesBeforeRefresh, 'refreshing another page must not write or echo storage events');
+
+      remote.data.run.evidence.push('staff-pharmacy');
+      remote.persist();
+      refresh();
+      assert.ok(game.$('#notebook-excerpt').textContent.includes(EVIDENCE['staff-pharmacy'].text), 'new excerpts for an existing clue also update');
+      refresh();
+      assert.equal(game.$('#notebook-index').children.length, 1, 'repeated events do not duplicate clues');
+    } finally {
+      if (previousWindow === undefined) delete global.window; else global.window = previousWindow;
+    }
+  }));
+}
 
 test('missing UI compatibility keeps evidence collection safe when optional elements are absent', () => notebook((game) => {
   const previousWindow = global.window;

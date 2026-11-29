@@ -12,114 +12,68 @@ class SharedMemoryStorage {
   setItem(key, value) { this.values.set(String(key), String(value)); }
 }
 
-function gameFor(save, stage = 0, page = 'home') {
-  const game = Object.assign(Object.create(MeiluGame.prototype), {
-    save, state: new GameState(save), page, pendingWarning: false, chatTimers: new Set(),
+function gameFor(save, role = 'patient', page = 'home') {
+  return Object.assign(Object.create(MeiluGame.prototype), {
+    save, role, state: new GameState(save, role), page, pendingWarning: false, chatTimers: new Set(),
     body: { classList: { contains: () => false } },
     $: () => null, renderDesk() {}, checkEvidence() {}, notice() {},
     nurseReply: (topic) => `已收到${topic}核验请求。`,
     appendMessage(text, visitor = false) { return this.save.addMessage(text, visitor); },
-    collect(id) { return this.save.collect(id); }
+    collect(id) { return this.save.collect(id, role); }
   });
-  game.state.stage = stage;
-  game.save.data.run.stage = stage;
-  return game;
 }
 
-test('the first three revealed letters open tutorial without garden or contact prerequisites', () => {
+test('public letters never give a trial visitor employee privileges', () => {
   const save = new SaveManager();
-  const state = new GameState(save);
-  for (const id of ['letter-004', 'letter-041', 'letter-088']) assert.equal(save.collect(id), true);
-  assert.equal(state.firstNightReady, true);
-  assert.equal(save.data.run.contacts, 0);
-  assert.equal(state.advance(1), true);
-  assert.equal(state.advance(2), true);
+  for (const id of ['letter-004', 'letter-041', 'letter-088']) save.collect(id, 'patient');
+  const patient = new GameState(save, 'patient'); const nurse = new GameState(save, 'nurse');
+  assert.equal(patient.advance(1), false); assert.equal(nurse.firstNightReady, false);
+  save.data.enrolled = true; assert.equal(nurse.advance(1), true); assert.equal(nurse.advance(2), true);
 });
 
 test('care nutrition evidence can be filed before the garden lamp is used', () => {
-  const save = new SaveManager();
-  const game = gameFor(save, 0, 'care');
-  assert.equal(game.collect('nutrition-record', false), true);
-  assert.ok(save.data.clues.includes('nutrition-record'));
+  const save = new SaveManager(); const game = gameFor(save, 'patient', 'care');
+  assert.equal(game.collect('nutrition-record'), true);
+  assert.deepEqual(save.data.clueSources['nutrition-record'], ['patient']);
 });
 
-test('message appends preserve the live run reference and synchronize contacts/topics across tabs', () => {
+test('message appends retain live references and share warning evidence across perspectives', () => {
   const storage = new SharedMemoryStorage();
-  const first = new SharedSaveManager(storage);
-  Object.assign(first.data.run, { stage: 3, tutorialComplete: true });
-  first.persist();
+  const first = new SharedSaveManager(storage); first.data.enrolled = true; first.persist();
   const second = new SharedSaveManager(storage);
-  const firstGame = gameFor(first, 3);
-  const secondGame = gameFor(second, 3);
-  const runReference = first.data.run;
-
-  firstGame.sendMessage('请查询出院办理记录');
-  firstGame.sendMessage('安神茶的成分是什么');
-  firstGame.sendMessage('第13把椅子');
-  firstGame.sendMessage('0333 的门不要锁');
-
-  assert.equal(first.data.run, runReference, 'synchronous persistence must not detach held references');
-  assert.equal(runReference.contacts, 4);
-  assert.deepEqual(runReference.topics, ['chairs', 'discharge', 'tea', 'warning']);
-  assert.ok(first.data.clues.includes('nurse-warning'));
+  const firstGame = gameFor(first); const secondGame = gameFor(second, 'nurse');
+  const run = first.data.run;
+  for (const message of ['出院办理', '安神茶食谱', '第13把椅子', '陈护士和0333锁门']) firstGame.sendMessage(message);
+  assert.equal(first.data.run, run); assert.equal(run.contacts, 4);
   secondGame.state.synchronize();
-  assert.equal(second.data.run.contacts, 4);
   assert.deepEqual(second.data.run.topics, ['chairs', 'discharge', 'tea', 'warning']);
-  assert.ok(second.data.clues.includes('nurse-warning'));
-  assert.equal(second.data.messages.length, 8);
+  assert.ok(second.data.clues.includes('nurse-warning')); assert.equal(second.data.messages.length, 8);
 });
 
-test('manual nursing inquiries preserve the unbooked investigation and escape ending', () => {
-  const save = new SharedSaveManager(new SharedMemoryStorage());
-  const game = gameFor(save, 3);
-  save.data.run.tutorialComplete = true;
-  for (const id of Object.keys(CLUES).filter((id) => id !== 'nurse-warning')) save.collect(id);
-  assert.equal(game.state.investigationReady, false);
-
+test('nursing inquiries do not book the patient and patient escape does not require staff rounds', () => {
+  const save = new SharedSaveManager(new SharedMemoryStorage()); const game = gameFor(save);
   for (const message of ['出院办理', '安神茶食谱', '第13把椅子', '陈护士和0333锁门']) game.sendMessage(message);
-  assert.equal(save.data.booked, false);
-  assert.equal(game.state.investigationReady, true);
-  assert.equal(game.state.advance(4), true);
-  [1, 2, 3, 4].forEach((camera) => game.state.cameras.add(camera));
-  game.state.qteResolved = true;
-  assert.equal(game.state.advance(5), true);
-  save.data.run.finalComplete = true;
-  assert.equal(game.state.advance(6), true);
-  assert.equal(game.state.canEscape, true);
-  assert.equal(game.state.choose('B'), true);
-  assert.ok(save.data.endings.includes('B'));
+  assert.equal(save.data.booked, false); assert.equal(save.data.run.stage, 0);
+  save.data.patientRun.entered = true; save.data.patientRun.survived = true; save.persist();
+  assert.equal(game.state.choose('B'), true); assert.ok(save.data.endings.includes('B'));
 });
 
-test('stage, ending choice and new visit become visible to an already-open tab', () => {
-  const storage = new SharedMemoryStorage();
-  const first = new SharedSaveManager(storage);
-  Object.assign(first.data.run, { stage: 3, tutorialComplete: true });
-  first.persist();
+test('patient and employee endings synchronize independently and reset rejects old runs', () => {
+  const storage = new SharedMemoryStorage(); const first = new SharedSaveManager(storage);
+  first.data.enrolled = true; Object.keys(CLUES).forEach((id) => first.collect(id, 'nurse')); first.persist();
   const second = new SharedSaveManager(storage);
-  const state = new GameState(second);
-  first.data.run.stage = 6;
-  first.data.run.finalComplete = true;
-  first.persist();
-  assert.equal(state.synchronize(), true);
-  assert.equal(state.stage, 6);
-  assert.equal(state.choose('A'), true);
-  const other = new GameState(first);
-  assert.equal(other.synchronize(), true);
-  assert.equal(other.ending, 'A');
-  assert.ok(first.data.endings.includes('A'));
-
-  first.newVisit();
-  assert.equal(other.synchronize(), false);
-  assert.equal(other.stage, 0);
-  assert.equal(other.ending, null);
-  assert.deepEqual(other.save.data.run, SaveManager.freshRun());
+  const nurse = new GameState(first, 'nurse'); const patient = new GameState(second, 'patient');
+  second.data.patientRun.entered = true; second.data.patientRun.survived = true; second.persist();
+  assert.equal(patient.choose('B'), true); assert.equal(nurse.synchronize(), true); assert.equal(nurse.ending, null);
+  assert.equal(nurse.choose('C'), true); patient.synchronize(); assert.equal(patient.ending, 'B');
+  assert.deepEqual([...second.data.endings].sort(), ['B', 'C']);
+  first.newVisit(); assert.equal(patient.synchronize(), false); assert.equal(patient.ending, null);
+  assert.equal(second.data.enrolled, false); assert.deepEqual(second.data.run, SaveManager.freshRun());
 });
 
-test('completed tutorial unlocks all five journal pages and all clue definitions can be filed', () => {
-  const save = new SaveManager();
-  const game = gameFor(save, 3, 'about');
-  save.data.run.tutorialComplete = true;
-  for (const id of Object.keys(CLUES)) assert.equal(game.collect(id, false), true, id);
+test('all eighteen canonical clues remain unique when both perspectives file the same evidence', () => {
+  const save = new SharedSaveManager(new SharedMemoryStorage());
+  for (const id of Object.keys(CLUES)) { save.collect(id, 'patient'); save.collect(id, 'nurse'); }
   assert.equal(save.data.clues.length, 18);
-  assert.equal(new Set(save.data.clues).size, 18);
+  for (const id of Object.keys(CLUES)) assert.deepEqual(save.data.clueSources[id], ['nurse', 'patient']);
 });

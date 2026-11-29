@@ -213,7 +213,7 @@ test('denied, unavailable and quota-exhausted sessionStorage fail silently', () 
 
 test('rich media card preserves the specified copy, original image and real local destination', () => {
   assert.deepEqual(SITE_CARD, {
-    href: './index.html?from=chat', image: './media/building.jpg', alt: '梅麓疗养院的院区建筑与庭院',
+    href: './index.html?from=chat&role=patient', image: './media/building.jpg', alt: '梅麓疗养院的院区建筑与庭院',
     title: '梅麓疗养院 MEILU CARE — 把日子，过得轻一点。',
     summary: '城郊半山园林式疗养院 · 24 小时照护 · 长期调养与康复训练',
     footer: 'asca-meilu.care · 点击进入官方网站 →'
@@ -270,7 +270,7 @@ test('notification uses a short synthesized tone and mute prevents playback', as
   notifier.destroy();
 });
 
-test('chat declares its page role, ordered shared scripts and read-only hospital status hooks', () => {
+test('chat declares its page role and ordered shared scripts without the hospital status block', () => {
   const html = fs.readFileSync(path.join(scene, 'chat.html'), 'utf8');
   const css = fs.readFileSync(path.join(scene, 'chat.css'), 'utf8');
   const home = fs.readFileSync(path.resolve(scene, '../../index.html'), 'utf8');
@@ -284,10 +284,11 @@ test('chat declares its page role, ordered shared scripts and read-only hospital
   assert.match(html, /<noscript>/);
   assert.match(html, /<body data-page="chat">/);
   assert.deepEqual([...html.matchAll(/<script src="\.\/([^"]+)" defer><\/script>/g)].map((match) => match[1]), [
-    'shared-ui.js', 'shared-state.js', 'ambience.js', 'game-core.js', 'app.js', 'chat.js'
+    'shared-ui.js', 'role-state.js', 'shared-state.js', 'role-controller.js', 'ambience.js', 'game-core.js', 'app.js', 'chat.js'
   ]);
-  assert.match(html, /id="chat-visitor-status"/);
-  assert.match(html, /id="chat-clue-count"/);
+  assert.doesNotMatch(html, /id="chat-visitor-status"/);
+  assert.doesNotMatch(html, /id="chat-clue-count"/);
+  assert.doesNotMatch(html, /class="chat-game-status"/);
   assert.doesNotMatch(html, /id="(?:visitor-status|descent|notebook-toggle)"/);
   assert.ok(html.indexOf('href="./styles.css"') < html.indexOf('href="./chat.css"'));
   assert.match(html, /href="\.\/styles\.css"/);

@@ -15,10 +15,10 @@ const ALL_PAGES = ['chat.html', ...PAGES, 'pages/forum.html', 'pages/staff.html'
 const OWNERS = {
   'index.html': ['hero', 'theatre'],
   'pages/care.html': ['procedures'],
-  'pages/about.html': ['about-hospital', 'careers', 'journal-desk'],
+  'pages/about.html': ['about-hospital', 'careers', 'journal-handoff'],
   'pages/letters.html': ['cases'],
   'pages/archive.html': ['search-archive', 'archive-room'],
-  'pages/night.html': ['observation', 'descent', 'epilogue']
+  'pages/night.html': ['patient-room', 'journal-desk', 'journal-library', 'observation', 'descent', 'epilogue']
 };
 const LETTERS = ['letter-004', 'letter-041', 'letter-088', 'letter-119', 'letter-207', 'letter-333'];
 const RECORDS = ['24小时护理', '营养配餐', '15分钟林荫道', '0333号房', '出院办理流程', '1971旧址档案'];
@@ -257,12 +257,12 @@ test('six complete family letters, five complete journal pages and six searchabl
     assert.equal(hidden.attrs['aria-hidden'], 'true', 'unrevealed evidence must remain concealed');
     assert.equal(nested.filter((node) => node.tag === 'button' && node.attrs['data-letter'] === card.attrs['data-letter-card']).length, 1, 'each letter retains its reveal control');
   }
-  const about = markup(read('pages/about.html'));
-  const journal = byId(about, 'journal-library');
-  assert.equal(journal?.tag, 'template', 'journal pages must retain their inert source template');
-  const pages = about.nodes.filter((node) => beneath(node, journal) && Object.hasOwn(node.attrs, 'data-journal-page'));
+  const night = markup(read('pages/night.html'));
+  const journal = byId(night, 'journal-library');
+  assert.equal(journal?.tag, 'template', 'journal pages must retain their inert source template in the staff duty room');
+  const pages = night.nodes.filter((node) => beneath(node, journal) && Object.hasOwn(node.attrs, 'data-journal-page'));
   assert.deepEqual(pages.map((node) => node.attrs['data-journal-page']), ['1', '2', '3', '4', '5']);
-  for (const page of pages) assert.ok(contents(about, page).replace(/<[^>]*>/g, '').trim().length > 60, `journal ${page.attrs['data-journal-page']}: original prose is required`);
+  for (const page of pages) assert.ok(contents(night, page).replace(/<[^>]*>/g, '').trim().length > 60, `journal ${page.attrs['data-journal-page']}: original prose is required`);
   const archivePage = markup(read('pages/archive.html'));
   const archive = byId(archivePage, 'archive-library');
   assert.equal(archive?.tag, 'template', 'search records must retain their inert source template');
@@ -310,7 +310,8 @@ test('legacy CommonJS entry exposes the same game API as game-core', () => {
     assert.equal(typeof compatibility[name], 'function', `${name}: compatibility API was lost`);
   }
   assert.equal(Object.keys(compatibility.CLUES).length, 18);
-  assert.deepEqual(Object.keys(compatibility.ENDINGS).sort(), ['A', 'B', 'C']);
+  assert.deepEqual(Object.keys(compatibility.ENDINGS).sort(), ['A', 'B', 'C', 'H']);
+  assert.equal(typeof compatibility.PatientRoomEngine, 'function');
 });
 
 test('letter and archive navigation have separate destinations on every hospital page', () => {

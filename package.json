@@ -7,7 +7,7 @@
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "check": "node --check index.js && node --check public/scenes/care-home/app.js && node --check public/scenes/care-home/chat.js && node --check public/scenes/care-home/ambience.js && node --check public/scenes/care-home/shared-ui.js && node --check public/scenes/care-home/shared-state.js && node --check public/scenes/care-home/game-core.js && node --check public/scenes/care-home/external.js",
+    "check": "node --check index.js && node --check public/scenes/care-home/app.js && node --check public/scenes/care-home/chat.js && node --check public/scenes/care-home/ambience.js && node --check public/scenes/care-home/shared-ui.js && node --check public/scenes/care-home/shared-state.js && node --check public/scenes/care-home/role-state.js && node --check public/scenes/care-home/role-controller.js && node --check public/scenes/care-home/game-core.js && node --check public/scenes/care-home/external.js",
     "test": "node --test test/*.test.js"
   },
   "engines": {

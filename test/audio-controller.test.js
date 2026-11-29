@@ -7,7 +7,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const scene = path.join(__dirname, '../public/scenes/care-home');
-const scripts = ['shared-state.js', 'ambience.js', 'game-core.js'].map((name) => ({
+const scripts = ['role-state.js', 'shared-state.js', 'role-controller.js', 'ambience.js', 'game-core.js'].map((name) => ({
   name, source: fs.readFileSync(path.join(scene, name), 'utf8')
 }));
 const SETTINGS_KEY = 'meilu_audio_settings';

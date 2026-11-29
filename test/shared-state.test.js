@@ -75,7 +75,7 @@ test('factory extends the base, exposes listener keys, and loads as a browser UM
   plainRun(save);
 });
 
-test('fresh construction and refresh are read-only; persist mirrors legacy v2 with independent writer slots', () => {
+test('fresh construction and refresh are read-only; persist mirrors v3 with independent writer slots', () => {
   const storage = new MapStorage();
   const a = restore(storage); const b = restore(storage);
   assert.equal(storage.writes.length, 0);
@@ -85,9 +85,9 @@ test('fresh construction and refresh are read-only; persist mirrors legacy v2 wi
   assert.equal(b.persist(), true);
   assert.equal(snapshotEntries(storage).length, 2);
   const written = JSON.parse(storage.getItem(SharedSaveManager.KEY));
-  assert.equal(written.version, 2);
+  assert.equal(written.version, 3);
   assert.deepEqual(written.run, SaveManager.freshRun());
-  assert.equal(new SaveManager(storage).data.version, 2);
+  assert.equal(new SaveManager(storage).data.version, 3);
   const writes = storage.writes.length;
   a.refresh(); b.refresh();
   assert.equal(storage.writes.length, writes);
@@ -207,7 +207,7 @@ test('deaths cap at the base limit while memory-only increments stay usable', ()
 });
 
 test('concurrent ending choices deterministically converge to one run.ending in either write order', () => {
-  for (const [first, second] of [['C', 'A'], ['A', 'C'], ['B', 'C'], ['C', 'B']]) {
+  for (const [first, second] of [['C', 'H'], ['H', 'C']]) {
     const storage = new MapStorage();
     const a = restore(storage); const b = restore(storage);
     Object.assign(a.data.run, { stage: 6, finalComplete: true, tutorialComplete: true, ending: first });
@@ -215,11 +215,49 @@ test('concurrent ending choices deterministically converge to one run.ending in 
     a.data.endings.push(first); b.data.endings.push(second);
     storage.onceBefore(snapshotKey, () => b.persist()); a.persist();
     const data = converge(storage, a, b);
-    assert.equal(data.run.ending, [first, second].sort()[0]);
+    assert.equal(data.run.ending, 'H');
     assert.deepEqual(data.endings, [first, second].sort());
     b.data.run.ending = null; b.persist();
     assert.equal(converge(storage, a, b).run.ending, data.run.ending);
   }
+});
+
+test('full restart clears all records and rejects stale tabs and snapshots after reload', () => {
+  const storage = new MapStorage(legacy({ deaths: 7, endings: ['A', 'C'], booked: true, clues: ['letter-333'] }));
+  const save = restore(storage); const oldTab = restore(storage);
+  save.data.run.tutorialComplete = true; save.data.run.nightEchoWithdrawn = true; save.persist();
+  save.addMessage('旧的客服记录', true); oldTab.refresh();
+  const oldEntries = [...storage.map];
+  assert.equal(save.newVisit(true), true);
+  oldTab.data.deaths += 1; oldTab.data.endings.push('B'); oldTab.persist();
+  for (const [key, value] of oldEntries) storage.setItem(key, value);
+  let data = converge(storage, save, oldTab);
+  assert.deepEqual(data, { ...new SaveManager().data, messages: [] });
+  save.die(); save.unlock('B'); save.newVisit(); oldTab.persist();
+  data = converge(storage, save, oldTab);
+  assert.equal(data.deaths, 1); assert.deepEqual(data.endings, ['B']);
+});
+
+test('full restart wins when an older tab is writing its final legacy mirror', () => {
+  const storage = new MapStorage(legacy({ deaths: 5, endings: ['C'], booked: true }));
+  const oldTab = restore(storage); const save = restore(storage);
+  oldTab.collect('night-contract');
+  storage.onceBefore((key) => key === SharedSaveManager.KEY, () => save.newVisit(true));
+  oldTab.persist();
+  const data = converge(storage, save, oldTab);
+  assert.equal(data.deaths, 0); assert.deepEqual(data.endings, []);
+  assert.deepEqual(data.clues, []); assert.equal(data.booked, false);
+});
+
+test('full restart remains cleared in memory and after storage recovers', () => {
+  const storage = new MapStorage(legacy({ deaths: 3, endings: ['A'], booked: true, clues: ['letter-333'] }));
+  const save = restore(storage); const oldTab = restore(storage);
+  storage.failSet = true;
+  assert.equal(save.newVisit(true), false);
+  assert.equal(save.data.deaths, 0); assert.deepEqual(save.data.endings, []); assert.deepEqual(save.data.clues, []);
+  save.newVisit(); storage.failSet = false; save.persist(); oldTab.persist();
+  const data = converge(storage, save, oldTab);
+  assert.equal(data.deaths, 0); assert.deepEqual(data.endings, []); assert.deepEqual(data.clues, []);
 });
 
 test('newVisit publishes an epoch and clears run/chat/clues/booking, retaining lifetime metadata', () => {

@@ -10,7 +10,9 @@
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./chat.css">
   <script src="./shared-ui.js" defer></script>
+  <script src="./role-state.js" defer></script>
   <script src="./shared-state.js" defer></script>
+  <script src="./role-controller.js" defer></script>
   <script src="./ambience.js" defer></script>
   <script src="./game-core.js" defer></script>
   <script src="./app.js" defer></script>
@@ -50,7 +52,6 @@
         <span class="online-count" aria-hidden="true"><i class="presence"></i>匿名在线</span>
       </header>
       <div class="conversation-toolbar"><span id="conversation-label">@ 林间听风 · 私信</span><button id="sound-toggle" type="button" aria-pressed="true">提示音：开</button></div>
-      <div class="chat-game-status" role="status" aria-live="polite" aria-atomic="true"><span>访客状态：<span id="chat-visitor-status">院外访客</span></span><span>已收集线索：<span id="chat-clue-count">0</span></span></div>
       <section class="message-scroll" id="message-scroll" aria-label="聊天记录" tabindex="0">
         <div class="date-divider"><span id="date-label">今夜</span></div>
         <div class="room-welcome" id="room-welcome"><h2>夜深了，找个地方坐坐。</h2><p>你正在以匿名身份浏览这个房间。</p></div>

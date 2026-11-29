@@ -2,6 +2,7 @@
   'use strict';
 
   const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
+  const roles = typeof module === 'object' && module.exports ? require('./role-state.js') : window.MeiluRoles;
   const CLUES = Object.freeze({
     'extra-chair': { title: '第十三把椅子', text: '花园灯故障后，十二个房间的藤架下出现了第十三把椅子。' },
     'archive-1971': { title: '1971 · 被注销的工牌', text: '原省立第三外科疗养所因记忆剥离与神经阻断实验被封存。主刀医师工牌 007 于 1971 年 9 月 14 日注销，通往 B 区地下室的走廊无法被水泥封死。' },
@@ -34,10 +35,13 @@
     'chat-rumor': { clue: 'archive-1971', title: '群聊传闻：青槐半山雾后封路', text: '本地通老周：下午四五点山路起大雾，能见度不到五米。匿名访客 03：1971 年旧址曾是外科疗养所，先看本地论坛，别轻易预约。' },
     'chat-gate': { clue: 'night-contract', title: '匿名访客 03 · 铁门与 04:33 偷拍', text: '南侧林荫道铁门每天傍晚五点从外面反锁。监控在 04:33 出现佩戴 007 旧工牌的男人。千万别反锁房门。' },
     'forum-history': { clue: 'archive-1971', title: '青槐旧帖 · 三号院的前身', text: '青槐老居民：老一辈都叫那地方“三号院”，1971 年秋全院拉警戒线，荒废二十多年后，1998 年翻盖成梅麓。' },
+    'forum-nurse-warning': { clue: 'night-contract', title: '青槐旧帖 · 6 楼陈小雨的警告', text: '别去！千万别签试住单！他们每晚八点半发的安神茶里加了东西，一楼出院窗口早就拆了！还有，B区夜里根本不止一个人值班——' },
     'forum-warning': { clue: 'night-contract', title: '被折叠的 7 楼 · 两条保命规矩', text: '如果已经进去了，记住两条保命规矩：1. 晚上睡觉绝对不要反锁房门；2. 凌晨 04:33 听到走廊有皮鞋声，闭眼装睡，千万别看工牌编号 007 的医生！' },
-    'staff-roster': { clue: 'monitor-record', title: '内网排班 · 已注销工号仍在打卡', text: '今晚值班：0333 号临时特护（当前访客）。[04:33:00] 工号 007（已注销 · 1971-09-14）在 B 区 0333 室门外打卡。' },
+    'staff-roster': { clue: 'monitor-record', title: '内网排班 · 已注销工号仍在打卡', text: '今晚值班：接替陈小雨空缺的新任 B 区夜班特护。0333 室：临时试住访客。[04:33:00] 工号 007（已注销 · 1971-09-14）在 B 区 0333 室门外打卡。' },
+    'patient-badge': { clue: 'archive-1971', title: '0333 门缝 · 工牌残片', text: '金属残片刻着 1971 - 007。背面印记能与职工端的封存档案相互核验。' },
+    'patient-password': { clue: 'monitor-record', title: '0333 床底 · 密码残片', text: '床底的纸条写着 0333。交接终端可以据此解密历史滞留档；记住口令并不代表已经入职。' },
     'staff-pharmacy': { clue: 'nutrition-record', title: '中心药房 · 夜间领用原液', text: '20:00 领用草本安神合剂原液：高浓度东莨菪碱/记忆阻断复合制剂，配送范围为全院长者及 B 区新入住访客。' },
-    'staff-draft': { clue: 'no-discharge', title: '王护士未发送草稿 · 第 1,205 号访客', text: '只要在首页或任何页面点击“预约参观”，0333 号房床位就会自动锁定；如果没签字又发现了陈小雨的日记，通知 B 区把南侧花园门提前落锁。' }
+    'staff-draft': { clue: 'no-discharge', title: '王护士未发送草稿 · 第 1,205 号访客', text: '只要在首页或任何页面提交“预约参观”表单，0333 号房床位就会自动锁定；如果没签字又发现了陈小雨的日记，通知 B 区把南侧花园门提前落锁。' }
   });
   const FIRST_LETTERS = Object.freeze(['letter-004', 'letter-041', 'letter-088']);
   const LETTERS = Object.freeze([...FIRST_LETTERS, 'letter-119', 'letter-207', 'letter-333']);
@@ -56,8 +60,13 @@
     },
     C: {
       title: '结局 C · 1971 的手术刀',
-      copy: '被注销的工牌与原始病历终于拼合。你记住了麻醉之下的真相。',
-      lines: ['1998 年的新主楼立在旧址北侧。通往 1971 档案室的地下走廊，从未被真正封死。', '工牌编号 007 的外科医生，至今仍在重复那场未能完成的记忆剥离手术。', '所谓的“把日子过得轻一点”，只是剥离痛苦意识的温柔麻醉。', '冷白荧光灯亮起。病历本的最后一栏，写着你的房号：0333。']
+      copy: '新任特护将前任的五页日志与原始病历拼合。陈小雨没有调离，0333 的历史滞留档仍在院内。',
+      lines: ['1998 年的新主楼立在旧址北侧。通往 1971 档案室的地下走廊，从未被真正封死。', '工牌编号 007 的外科医生，至今仍在重复那场未能完成的记忆剥离手术。', '陈小雨是上一任 B 区夜班特护。所谓外地进修，只是把她的姓名从排班表转入 0333 的借口。', '作为接替空缺的新任特护，你留下了原始病历。她的历史滞留记录与今晚的试住访客记录，终于被分别标明。']
+    },
+    H: {
+      title: '坏结局 · 交班完成',
+      copy: '新任特护的名字从值班表消失。院方又挂出了 B 区急聘 1 名的告示。',
+      lines: ['值班手电筒落在 B 区走廊。白大褂俯下身，工牌上刻着 1971 - 007。', '王护士接过查房名单：交班完成，请喝下安神饮。', '你终于明白，陈小雨从未调往外地分院。今晚，轮到接替她的人失去记忆。', '0333 历史滞留档新增一行。招聘页面重新亮起：B 区夜间特护专员，急聘 1 名。']
     }
   });
 
@@ -186,15 +195,19 @@
     constructor(storage = null) {
       this.storage = storage;
       this.available = Boolean(storage);
-      this.data = { version: 2, deaths: 0, endings: [], clues: [], booked: false, run: SaveManager.freshRun() };
+      this.data = { version: 3, deaths: 0, endings: [], clues: [], booked: false, run: SaveManager.freshRun(), enrolled: false, roleChoice: roles.sanitizeRoleChoice(null), patientRun: roles.freshPatientRun(), clueSources: {} };
       try {
         const raw = JSON.parse(storage?.getItem(SaveManager.KEY) || 'null');
         if (raw && typeof raw === 'object') {
           this.data.deaths = Number.isSafeInteger(raw.deaths) && raw.deaths >= 0 ? Math.min(raw.deaths, 999999) : 0;
-          this.data.endings = [...new Set(Array.isArray(raw.endings) ? raw.endings.filter((id) => ['A', 'B', 'C'].includes(id)) : [])];
+          this.data.endings = [...new Set(Array.isArray(raw.endings) ? raw.endings.filter((id) => ['A', 'B', 'C', 'H'].includes(id)) : [])];
           this.data.clues = [...new Set(Array.isArray(raw.clues) ? raw.clues.filter((id) => Object.hasOwn(CLUES, id)) : [])];
           this.data.booked = raw.booked === true;
-          if (raw.version === 2 && raw.run && typeof raw.run === 'object') {
+          this.data.enrolled = raw.enrolled === true;
+          this.data.roleChoice = roles.sanitizeRoleChoice(raw.roleChoice);
+          this.data.patientRun = roles.sanitizePatientRun(raw.patientRun);
+          this.data.clueSources = roles.sanitizeSources(raw.clueSources, Object.keys(CLUES));
+          if ([2, 3].includes(raw.version) && raw.run && typeof raw.run === 'object') {
             const run = raw.run;
             this.data.run = {
               stage: Number.isInteger(run.stage) ? clamp(run.stage, 0, 6) : 0,
@@ -207,7 +220,7 @@
               cameras: [...new Set(Array.isArray(run.cameras) ? run.cameras.filter((id) => [1, 2, 3, 4].includes(id)) : [])],
               qteResolved: run.qteResolved === true,
               hardRound: run.hardRound === true,
-              ending: ['A', 'B', 'C'].includes(run.ending) ? run.ending : null
+              ending: ['C', 'H'].includes(run.ending) ? run.ending : null
             };
           }
         }
@@ -228,11 +241,17 @@
       }
     }
 
-    collect(id) {
-      if (!Object.hasOwn(CLUES, id) || this.data.clues.includes(id)) return false;
-      this.data.clues.push(id);
-      this.persist();
-      return true;
+    collect(id, role = null) {
+      if (!Object.hasOwn(CLUES, id)) return false;
+      const fresh = !this.data.clues.includes(id);
+      if (fresh) this.data.clues.push(id);
+      let sourceAdded = false;
+      if (['patient', 'nurse'].includes(role)) {
+        const sources = this.data.clueSources[id] ||= [];
+        if (!sources.includes(role)) { sources.push(role); sourceAdded = true; }
+      }
+      if (fresh || sourceAdded) this.persist();
+      return fresh;
     }
 
     die() {
@@ -241,7 +260,7 @@
     }
 
     unlock(id) {
-      if (!['A', 'B', 'C'].includes(id)) return false;
+      if (!Object.hasOwn(ENDINGS, id)) return false;
       if (!this.data.endings.includes(id)) this.data.endings.push(id);
       this.persist();
       return true;
@@ -249,38 +268,50 @@
 
     static freshRun() { return { stage: 0, contacts: 0, topics: [], evidence: [], tutorialComplete: false, nightEchoWithdrawn: false, finalComplete: false, cameras: [], qteResolved: false, hardRound: false, ending: null }; }
     book() { this.data.booked = true; this.persist(); }
-    newVisit() { this.data.clues = []; this.data.booked = false; this.data.run = SaveManager.freshRun(); return this.persist(); }
+    newVisit() {
+      this.data.clues = []; this.data.booked = false; this.data.run = SaveManager.freshRun();
+      this.data.enrolled = false; this.data.roleChoice = roles.sanitizeRoleChoice(null);
+      this.data.patientRun = roles.freshPatientRun(); this.data.clueSources = {};
+      return this.persist();
+    }
   }
 
   class GameState {
-    constructor(save) {
+    constructor(save, role = 'nurse') {
       this.save = save;
+      this.role = role === 'nurse' ? 'nurse' : 'patient';
       this.visitId = save.visitId;
       const run = save.data.run;
-      this.stage = run.stage;
-      this.cameras = new Set(run.cameras);
-      this.qteResolved = run.qteResolved;
-      this.hardRound = run.hardRound;
-      this.ending = run.ending;
-      // A checkpoint may resume a round, but it cannot manufacture a completed night.
-      if (this.stage >= 3 && !run.tutorialComplete) this.stage = 1;
-      if (this.stage === 6 && !run.finalComplete) this.stage = 5;
-      if (this.stage < 6) this.ending = null;
+      this.stage = this.role === 'nurse' ? run.stage : save.data.patientRun.ending ? 6 : 0;
+      this.cameras = new Set(this.role === 'nurse' ? run.cameras : []);
+      this.qteResolved = this.role === 'nurse' && run.qteResolved;
+      this.hardRound = this.role === 'nurse' && run.hardRound;
+      this.ending = this.role === 'nurse' ? run.ending : save.data.patientRun.ending;
+      if (this.role === 'nurse') {
+        if (this.stage >= 3 && !run.tutorialComplete && !this.ending) this.stage = 1;
+        if (this.stage === 6 && !run.finalComplete && !this.ending) this.stage = 5;
+      }
     }
 
     has(id) { return this.save.data.clues.includes(id); }
-    get night() { return [2, 4, 5].includes(this.stage); }
-    get firstNightReady() { return FIRST_LETTERS.every((id) => this.has(id)); }
-    get investigationReady() { return LETTERS.every((id) => this.has(id)) && JOURNAL_CLUES.every((id) => this.has(id)) && this.has('archive-1971') && this.has('nurse-warning'); }
+    get authorized() { return this.role === 'nurse' && this.save.data.enrolled; }
+    get night() { return this.role === 'nurse' && [2, 4, 5].includes(this.stage); }
+    get firstNightReady() { return this.authorized; }
+    get investigationReady() { return this.authorized && this.save.data.run.tutorialComplete; }
     get endingClueCount() { return ENDING_CLUES.filter((id) => this.has(id)).length; }
-    get canEscape() { return !this.save.data.booked && ['letter-333', 'night-contract', 'journal-5', 'nurse-warning'].some((id) => this.has(id)); }
-    get canArchive() { return this.endingClueCount === ENDING_CLUES.length; }
+    get canEscape() { return this.role === 'patient' && !this.save.data.booked && this.save.data.patientRun.survived; }
+    get canArchive() { return this.authorized && this.endingClueCount === ENDING_CLUES.length; }
 
     synchronize() {
       this.save.refresh?.();
       if (this.visitId !== this.save.visitId) {
-        Object.assign(this, new GameState(this.save));
+        Object.assign(this, new GameState(this.save, this.role));
         return false;
+      }
+      if (this.role === 'patient') {
+        this.ending = this.save.data.patientRun.ending;
+        this.stage = this.ending ? 6 : 0;
+        return true;
       }
       const run = this.save.data.run;
       this.stage = Math.max(this.stage, run.stage);
@@ -292,16 +323,14 @@
     }
 
     checkpoint() {
-      if (!this.synchronize()) return false;
+      if (!this.synchronize() || !this.authorized) return false;
       Object.assign(this.save.data.run, { stage: this.stage, cameras: [...this.cameras], qteResolved: this.qteResolved, hardRound: this.hardRound, ending: this.ending });
       this.save.persist();
-      // persist may observe a reset or a competing ending during its write.
       return this.synchronize();
     }
 
     advance(next) {
-      if (!this.synchronize() || next !== this.stage + 1 || next > 6) return false;
-      if (next === 1 && !this.has('extra-chair') && !FIRST_LETTERS.some((id) => this.has(id))) return false;
+      if (!this.synchronize() || !this.authorized || next !== this.stage + 1 || next > 6) return false;
       if (next === 2 && !this.firstNightReady) return false;
       if (next === 3 && !this.save.data.run.tutorialComplete) return false;
       if (next === 4 && !this.investigationReady) return false;
@@ -312,11 +341,24 @@
     }
 
     choose(id) {
-      if (!this.synchronize() || this.stage !== 6 || this.ending || !['A', 'B', 'C'].includes(id)) return false;
-      if (id === 'B' && !this.canEscape || id === 'C' && !this.canArchive) return false;
-      this.ending = id;
-      if (!this.checkpoint() || this.ending !== id) return false;
-      this.save.unlock(this.ending);
+      if (!this.synchronize() || this.ending || !Object.hasOwn(ENDINGS, id)) return false;
+      if (this.role === 'patient') {
+        const run = this.save.data.patientRun;
+        if (!run.entered || !['A', 'B'].includes(id)) return false;
+        if (id === 'B' && !this.canEscape) return false;
+        if (id === 'A' && run.snapshot.phase !== 'dead' && !(run.survived && this.save.data.booked)) return false;
+        run.ending = id;
+        this.save.persist();
+        this.synchronize();
+      } else {
+        if (!this.authorized || !['C', 'H'].includes(id)) return false;
+        if (id === 'C' && !this.canArchive || id === 'H' && ![2, 5].includes(this.stage)) return false;
+        this.stage = 6;
+        this.ending = id;
+        this.save.data.run.finalComplete = true;
+        if (!this.checkpoint() || this.ending !== id) return false;
+      }
+      this.save.unlock(id);
       return this.synchronize() && this.ending === id;
     }
   }
@@ -733,7 +775,15 @@
       try { storage = window.localStorage; } catch { /* private browsing fallback */ }
       this.save = new SharedSaveManager(storage);
       this.save.persist();
-      this.state = new GameState(this.save);
+      const requested = new URLSearchParams(window.location.search).get('role');
+      this.requestedRole = requested;
+      this.role = requested === 'patient' || requested !== 'nurse' && this.save.data.roleChoice.role !== 'nurse' ? 'patient' : 'nurse';
+      if (!this.save.data.enrolled) this.role = 'patient';
+      this.state = new GameState(this.save, this.role);
+      this.generation = 0;
+      this.patientRoom = null;
+      this.patientFrame = null;
+      this.flashlightOn = true;
       this.sharedVisitId = this.save.visitId;
       this.sound = new SoundEngine((on, unavailable) => this.renderSound(on, unavailable));
       this.audioPreference = readAudioPreference();
@@ -767,8 +817,12 @@
       this.shifts = [...document.querySelectorAll('[data-shift]')];
       this.$ = (selector) => document.querySelector(selector);
       this.entrance = ['#hero-title', '.hero-lede', '.hero-card small', '[data-op-note]', '#ending-title', '#ending-copy', '#ending-requirement'].map((selector) => [selector, this.$(selector)?.innerHTML]).filter(([, html]) => html !== undefined);
-      this.identity = [...document.querySelectorAll('.head-phone, .utility .header-width > span:last-child')].map((node) => [node, node.innerHTML]);
+      this.identity = [...document.querySelectorAll('.head-phone')].map((node) => [node, node.innerHTML]);
+      this.mountPerspective();
       this.bind();
+      this.bindPatientRoom();
+      this.bindNurseTools();
+      this.bindRelay();
       this.restoreClues();
       this.renderMeta();
       this.renderDesk();
@@ -806,7 +860,7 @@
     scrollTo(selector) {
       const node = this.$(selector);
       if (node) { node.scrollIntoView({ behavior: this.reduced.matches ? 'instant' : 'smooth', block: 'start' }); return; }
-      const routes = { '#main': 'index.html', '#theatre': 'index.html#theatre', '#search-archive': 'pages/archive.html#search-archive', '#archive-room': 'pages/archive.html#archive-room', '#about-hospital': 'pages/about.html', '#journal-desk': 'pages/about.html#journal-desk', '#cases': 'pages/letters.html', '#first-night-note': 'pages/letters.html', '#observation': 'pages/night.html', '#epilogue': 'pages/night.html' };
+      const routes = { '#main': 'index.html', '#theatre': 'index.html#theatre', '#search-archive': 'pages/archive.html#search-archive', '#archive-room': 'pages/archive.html#archive-room', '#about-hospital': 'pages/about.html', '#journal-desk': 'pages/night.html?role=nurse#journal-desk', '#cases': 'pages/letters.html', '#first-night-note': 'pages/letters.html', '#observation': 'pages/night.html', '#epilogue': 'pages/night.html' };
       if (routes[selector]) window.open(this.href(routes[selector]), '_blank', 'noopener');
     }
 
@@ -842,8 +896,8 @@
       document.querySelectorAll('[data-morning-target]').forEach((button) => button.addEventListener('click', () => this.scrollTo(button.dataset.morningTarget)));
       document.querySelectorAll('[data-gate]').forEach((link) => link.addEventListener('click', (event) => {
         const ready = link.dataset.gate === 'tutorial'
-          ? this.state.firstNightReady || this.save.data.run.tutorialComplete || this.state.stage === 2
-          : this.state.investigationReady && this.save.data.run.tutorialComplete;
+          ? this.role === 'patient' || this.canWork()
+          : this.canWork();
         if (!ready) { event.preventDefault(); this.notice('请先完成本页列出的调查与交班条件，再进入夜间病区。'); }
       }));
       this.$('#night-begin')?.addEventListener('click', () => this.startRound());
@@ -869,12 +923,14 @@
       letters?.addEventListener('pointerleave', () => letters.classList.remove('flashlight-on'));
       const nutrition = this.$('.nutrition-card');
       if (nutrition && this.page === 'care') nutrition.open = true;
-      nutrition?.addEventListener('toggle', (event) => { if (event.target.open) this.collect('nutrition-record', true, event.target.querySelector('summary')); });
       nutrition?.addEventListener('click', (event) => { if (event.target.closest?.('[data-collect-nutrition]')) this.collect('nutrition-record', true, event.target.closest('[data-collect-nutrition]')); });
       document.querySelectorAll('[data-apply]').forEach((button) => button.addEventListener('click', () => {
+        this.applicationJob = 'other'; this.show('#application-enroll', false);
         this.text('#application-title', `${button.dataset.job} · 申请回执`);
         this.openDialog('#application-dialog');
       }));
+      this.$('#enroll-nurse')?.addEventListener('click', () => { this.applicationJob = 'nurse'; this.show('#application-enroll'); this.text('#application-title', 'B 区夜班特护 · 接替陈小雨空缺'); this.openDialog('#application-dialog'); });
+      this.$('#application-enroll')?.addEventListener('click', () => this.enrollNurse());
       this.$('#application-close')?.addEventListener('click', () => this.$('#application-dialog').close());
       document.querySelectorAll('[data-review-contract]').forEach((link) => link.addEventListener('click', (event) => {
         event.preventDefault();
@@ -916,14 +972,14 @@
         this.holdPointerId = event.pointerId;
         hold.setPointerCapture?.(event.pointerId);
         hold.classList.add('is-held');
-        this.round?.input('hold', performance.now());
+        if (this.flashlightOn) this.round?.input('hold', performance.now());
       });
       const release = (event) => {
         if (this.holdPointerId === null || event?.pointerId !== this.holdPointerId) return;
         this.pointerHeld = false;
         this.holdPointerId = null;
         hold.classList.remove('is-held');
-        if (this.round) this.round.held = this.keys.size > 0;
+        if (this.round) this.round.held = this.flashlightOn && this.keys.size > 0;
       };
       hold?.addEventListener('pointerup', release);
       hold?.addEventListener('pointercancel', release);
@@ -932,13 +988,13 @@
       window.addEventListener('wheel', (event) => {
         if (!this.isRoundActive()) return;
         event.preventDefault();
-        if (event.deltaY !== 0 || event.deltaX !== 0) this.round.input('wheel', performance.now());
+        if (this.flashlightOn && (event.deltaY !== 0 || event.deltaX !== 0)) this.round.input('wheel', performance.now());
         this.body.classList.remove('hesitate-on');
       }, { passive: false });
       document.addEventListener('keydown', (event) => this.onKeyDown(event));
       document.addEventListener('keyup', (event) => {
         this.keys.delete(event.code);
-        if (this.round) this.round.held = this.keys.size > 0 || this.pointerHeld;
+        if (this.round) this.round.held = this.flashlightOn && (this.keys.size > 0 || this.pointerHeld);
       });
       window.addEventListener('pointermove', (event) => {
         if (!this.isRoundActive() || event.pointerType !== 'mouse') return;
@@ -986,7 +1042,7 @@
       this.$('#cinema-skip')?.addEventListener('click', () => this.cinema?.skip());
       this.$('#cinema-return')?.addEventListener('click', () => this.closeCinema());
       this.$('#cinema-replay')?.addEventListener('click', () => this.newVisit());
-      this.$('#cinema-archive')?.addEventListener('click', () => this.$('#archive-dialog').showModal());
+      this.$('#cinema-archive')?.addEventListener('click', () => { if (this.canWork() && this.state.ending === 'C') this.$('#archive-dialog').showModal(); });
       this.$('#ending-cinema')?.addEventListener('cancel', (event) => {
         event.preventDefault();
         if (this.cinemaFinished) this.closeCinema();
@@ -1010,7 +1066,7 @@
           this.renderDesk();
         }
       });
-      window.addEventListener('pagehide', () => this.pauseActivity());
+      window.addEventListener('pagehide', () => this.stopNightActivity());
     }
 
     onKeyDown(event) {
@@ -1028,6 +1084,7 @@
       if (event.target.closest?.('#round-pause, #round-resume, #retry-panel, [data-exit]') && ['Enter', ' '].includes(event.key)) return;
       if (['Space', 'ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'PageDown', 'PageUp', 'Home', 'End'].includes(event.code)) {
         event.preventDefault();
+        if (['Space', 'ArrowDown'].includes(event.code) && !this.flashlightOn) { this.notice('先打开值班手电筒，再继续巡视。'); return; }
         if (['Space', 'ArrowDown'].includes(event.code)) this.keys.add(event.code);
         this.round.input(['Space', 'ArrowDown'].includes(event.code) ? 'hold' : 'movement', performance.now());
         this.body.classList.remove('hesitate-on');
@@ -1035,7 +1092,7 @@
     }
 
     openDialog(selector) {
-      if (this.body.classList.contains('round-active') || this.state.ending) return;
+      if (this.body.classList.contains('round-active') || this.patientActive() || this.state.ending && selector !== '#application-dialog') return;
       this.closeDesk();
       const dialog = this.$(selector);
       if (!dialog.open) dialog.showModal();
@@ -1071,7 +1128,6 @@
     }
 
     revealShift(node) {
-      if (this.state.stage < 3) return;
       if (node.dataset.clue) this.collect(node.dataset.clue, true, node);
       if (node.classList.contains('is-shifted')) return;
       node.classList.add('is-shifted', 'glitching');
@@ -1089,7 +1145,7 @@
         button.style.setProperty('--hold', '0');
       };
       const start = () => {
-        if (!FIRST_LETTERS.includes(id) && !this.save.data.run.tutorialComplete || this.state.has(id) || this.holds.has(button)) return;
+        if (this.state.has(id) || this.holds.has(button)) return;
         const hold = { start: performance.now(), frame: null, timer: null };
         const finish = () => {
           if (!this.holds.has(button)) return;
@@ -1150,11 +1206,11 @@
 
     collect(id, notify = true, origin = null) {
       if (!Object.hasOwn(CLUES, id)) return false;
-      if ((JOURNAL_CLUES.includes(id) || LETTERS.includes(id) && !FIRST_LETTERS.includes(id) || id === 'nurse-warning') && !this.save.data.run.tutorialComplete) {
-        if (notify) this.notice('这份深度记录将在首次教学值守完成后移交。先显影前三封家属来信，再签收 02:00 教学。');
+      if (JOURNAL_CLUES.includes(id) && !this.canWork()) {
+        if (notify) this.notice('交接日志原件仅移交已入职的夜班特护。请先完成临床招聘登记。');
         return false;
       }
-      if (!this.save.collect(id)) return false;
+      if (!this.save.collect(id, this.role)) { this.renderMeta(); return false; }
       this.flyClue(id, origin);
       if (this.state.stage === 0 && (FIRST_LETTERS.includes(id) || id === 'extra-chair')) this.advance(1);
       this.renderDesk();
@@ -1166,12 +1222,12 @@
 
     collectEvidence(sourceId, origin = null) {
       const evidence = EVIDENCE[sourceId];
-      if (!evidence) return false;
+      if (!evidence || sourceId.startsWith('staff-') && !this.canWork() || sourceId.startsWith('patient-') && this.role !== 'patient') return false;
       this.save.refresh?.();
       const sources = this.save.data.run.evidence;
       if (sources.includes(sourceId)) { this.notice('这份摘录已经收进随身手账。'); return false; }
       sources.push(sourceId);
-      this.save.collect(evidence.clue);
+      this.save.collect(evidence.clue, this.role);
       this.save.persist();
       this.notebookSelection = evidence.clue;
       this.flyClue(evidence.clue, origin, evidence.title);
@@ -1304,7 +1360,7 @@
 
     renderJournal(collect = true) {
       if (!this.$('#journal-desk')) return;
-      const open = this.save.data.run.tutorialComplete;
+      const open = this.canWork();
       document.querySelectorAll('[data-journal-record]').forEach((button) => { button.disabled = !open; });
       this.show('#journal-locked', !open);
       this.show('#journal-copy', open);
@@ -1319,7 +1375,7 @@
     }
 
     turnJournal(direction) {
-      if (!this.save.data.run.tutorialComplete) return;
+      if (!this.canWork()) return;
       this.journalPage = clamp(this.journalPage + direction, 1, 5);
       this.renderJournal();
     }
@@ -1349,22 +1405,22 @@
       if (!text) return;
       this.appendMessage(text, true);
       const run = this.save.data.run;
-      if (this.state.stage >= 1) run.contacts = Math.min(run.contacts + 1, 999);
+      if (!this.state.ending) run.contacts = Math.min(run.contacts + 1, 999);
       let topic = null;
       if (/锁门|0333|333|陈护士/.test(text)) topic = 'warning';
       else if (/1971|工牌|007/.test(text)) topic = 'badge';
       else if (/出院|离开/.test(text)) topic = 'discharge';
       else if (/安神|茶|食谱/.test(text)) topic = 'tea';
       else if (/椅子|13/.test(text)) topic = 'chairs';
-      if (topic && this.state.stage >= 3 && !run.topics.includes(topic)) run.topics.push(topic);
-      const warning = this.state.stage >= 3 && topic === 'warning' && run.topics.filter((item) => item !== 'warning').length >= 3 && !this.state.has('nurse-warning') && !this.pendingWarning;
+      if (topic && !run.topics.includes(topic)) run.topics.push(topic);
+      const warning = topic === 'warning' && run.topics.filter((item) => item !== 'warning').length >= 3 && !this.state.has('nurse-warning') && !this.pendingWarning;
       if (warning) this.pendingWarning = true;
       // Commit the inquiry before any reply appends/persists or awaits a timer.
       this.save.persist();
       const visitId = this.save.visitId;
       const reply = () => {
         this.save.refresh?.();
-        if (this.save.visitId !== visitId || this.save.data.run.ending) {
+        if (this.save.visitId !== visitId || this.state.ending) {
           this.pendingWarning = false;
           this.refreshSharedState();
           return;
@@ -1395,7 +1451,7 @@
         '可先查看早期家属来信，浅墨需按住片刻显影。花园灯仍可稍后查看。',
         '三封早期家属来信已取出，浅墨需按住片刻查看。核验后即可签收 02:00 首次巡视记录。',
         'B 区首次值守记录尚未完成。绿灯前进，红灯请放轻呼吸。',
-        '昨日调阅的 1971 卷宗已修复；陈护士留下五页交接记录，值班台可以逐项核对。',
+        '1971 卷宗已修复；前任陈护士留下五页交接记录，值班台可以逐项核对。',
         '夜间交接请核对四路监控。最后一路画面，不宜久看。',
         '0333 的值守记录尚未签收。请回值班台继续本轮巡视。',
         '脚步声已经远去。门后的访客状态单，需要您在天亮前确认。'
@@ -1417,18 +1473,14 @@
     }
 
     checkEvidence() {
-      if (this.state.stage === 1) {
-        this.setGate('#start-tutorial', this.state.firstNightReady);
-        this.show('#first-night-note');
-      }
-      if (this.state.stage >= 3) {
+      this.setGate('#start-tutorial', true);
+      this.setGate('#second-night-enter', true);
+      if (this.canWork()) {
         const pages = JOURNAL_CLUES.filter((id) => this.state.has(id)).length;
         const letters = LETTERS.filter((id) => this.state.has(id)).length;
-        this.text('#investigation-status', `记录核验：来信 ${letters}/6 · 交接残页 ${pages}/5 · 1971 卷宗${this.state.has('archive-1971') ? '已调阅' : '待调阅'} · 值班对话 ${this.save.data.run.topics.filter((topic) => topic !== 'warning').length}/3${this.state.has('nurse-warning') ? '（私信已收）' : ''}`);
-        this.setGate('#second-night-enter', this.state.investigationReady);
+        this.text('#investigation-status', `记录核验：来信 ${letters}/6 · 前任交接残页 ${pages}/5 · 1971 卷宗${this.state.has('archive-1971') ? '已调阅' : '待调阅'}`);
       }
-      if (this.state.stage === 6 && this.$('#epilogue')) this.renderEndingChoices();
-      if (this.page === 'night') this.prepareNight();
+      if (this.page === 'night') { this.prepareNight(); this.renderEndingChoices(); }
     }
 
     advance(next) {
@@ -1443,48 +1495,39 @@
 
     renderStage() {
       const stage = this.state.stage;
+      const nurse = this.canWork();
+      const ending = this.state.ending;
+      const night = this.page === 'night' && !['A', 'B'].includes(ending);
       this.body.dataset.stage = String(stage);
-      const daylightEnding = ['A', 'B'].includes(this.state.ending);
-      const night = !daylightEnding && (this.page ? this.page === 'night' : this.state.night);
       this.body.dataset.night = String(night);
-      this.body.dataset.uncanny = String(stage >= 3);
-      this.show('#cases', true);
-      this.show('#letters-stage-hint', !this.save.data.run.tutorialComplete && !this.state.firstNightReady);
-      document.querySelectorAll('[data-second-day]').forEach((node) => { node.hidden = stage < 3; });
-      this.show('#first-night-note', stage === 1 || stage === 2 && this.suspendedRound);
-      if (stage === 2 && this.suspendedRound) this.setGate('#start-tutorial', true);
-      this.show('#morning-note', stage >= 3 && stage < 5);
-      this.show('#observation', stage >= 4);
-      const activeRound = [2, 5].includes(stage) && !this.suspendedRound;
-      this.show('#descent', activeRound || stage === 6 && this.round?.phase === 'complete' && !this.state.ending);
-      this.$('#descent')?.classList.toggle('is-active', activeRound || stage === 6 && this.round?.phase === 'complete' && !this.state.ending);
-      this.show('#epilogue', stage === 6);
+      this.body.dataset.uncanny = String(this.save.data.clues.length >= 3);
+      this.show('#cases');
+      this.show('#letters-stage-hint', false);
+      document.querySelectorAll('[data-second-day]').forEach((node) => { node.hidden = false; });
+      this.show('#first-night-note', !ending);
+      this.show('#morning-note', nurse && stage >= 3 && stage < 5);
+      this.show('#observation', nurse && stage >= 4 && !ending);
+      const activeRound = nurse && [2, 5].includes(stage) && !this.suspendedRound;
+      const finishedRound = nurse && stage === 6 && this.round?.phase === 'complete' && !ending;
+      this.show('#descent', activeRound || finishedRound);
+      this.$('#descent')?.classList.toggle('is-active', activeRound || finishedRound);
+      this.show('#epilogue', Boolean(ending) || nurse && (stage === 6 || this.state.canArchive));
+      this.show('#patient-entry', !nurse && !ending && !this.patientRoom);
+      this.show('#patient-room', !nurse && !ending && Boolean(this.patientRoom));
       const theme = this.$('meta[name="theme-color"]');
       if (theme) theme.content = night ? '#0b0f0e' : '#f7f8f5';
-      this.sound.setStage(daylightEnding ? 0 : this.page ? this.page === 'night' ? 4 : 0 : stage);
+      this.sound.setStage(night ? 4 : 0);
       this.shifts.forEach((node) => {
-        if (stage >= 3) {
-          node.textContent = node.dataset.uncanny;
-          node.classList.add('is-shifted');
-        }
+        const uncanny = this.save.data.clues.length >= 3;
+        node.textContent = uncanny ? node.dataset.uncanny : node.dataset.calm;
+        node.classList.toggle('is-shifted', uncanny);
+        if (node.dataset.clue) { node.tabIndex = 0; node.setAttribute('role', 'button'); node.setAttribute('aria-label', '抄录：' + node.textContent); }
       });
-      const statuses = [
-        '访客权限：日间公共区 · 花园照明：关闭',
-        '访客权限：第 1 日黄昏 · 来信阅览已开放',
-        '访客权限：第 1 夜 02:00 · B 区首次值守',
-        '访客权限：第 2 日公共区 · 旧档修复完成',
-        '访客权限：第 2 夜 04:29 · 监控室已接通',
-        '访客权限：第 2 夜 04:33 · 0333 夜间值守',
-        '访客权限：天亮前 · 离院记录待确认'
-      ];
-      this.text('#visitor-status', statuses[stage]);
-      const channels = { chat: '夜半树洞 · 匿名聊天室', forum: '青槐镇本地生活网 · 民生爆料', staff: 'MEILU-OA v2.4 · 内部值班终端', home: '梅麓疗养院', care: '日常照护与营养膳食', about: '关于梅麓 · 院史与招聘', letters: '家属来信', archive: '院内档案 · 公开记录检索', night: this.tutorialMode ? '02:00 首次交班' : 'B 区夜间值守' };
+      this.text('#visitor-status', nurse ? '员工权限：已入职 · 今晚为首个夜班' : this.save.data.booked ? '试住登记：已提交 · 0333 床位已锁定' : '试住登记：未提交预约 · 0333 临时访客');
+      const channels = { chat: '夜半树洞 · 匿名聊天室', forum: '青槐镇本地生活网 · 民生爆料', staff: 'MEILU-OA · 内部值班终端', home: '梅麓疗养院', care: '日常照护与营养膳食', about: '关于梅麓 · 院史与招聘', letters: '家属来信', archive: '院内档案 · 公开记录检索', night: nurse ? '新任特护 · 第一个夜班' : '0333 室 · 屏息躲避' };
       document.title = `梅麓：04:33 | ${channels[this.page] || '梅麓疗养院'}`;
-      this.shifts.forEach((node) => {
-        if (node.dataset.clue && stage >= 3) { node.tabIndex = 0; node.setAttribute('role', 'button'); node.setAttribute('aria-label', '抄录：' + node.textContent); }
-        if (stage < 3) { node.textContent = node.dataset.calm; node.classList.remove('is-shifted'); }
-      });
-      this.show('#day-two-note', stage >= 3);
+      this.show('#day-two-note', false);
+      this.renderPerspective();
       this.renderJournal(false);
       this.checkEvidence();
       this.renderEndingPresentation();
@@ -1492,9 +1535,9 @@
 
     renderMeta() {
       this.text('#resident-count', (1204 + this.save.data.deaths).toLocaleString('en-US'));
-      this.text('#ending-progress', `已解锁结局 ${this.save.data.endings.length}/3`);
-      this.text('#ending-unlocks', `档案图鉴（已解锁结局 ${this.save.data.endings.length}/3） · 本机死亡记录 ${this.save.data.deaths} 次`);
-      document.querySelectorAll('[data-gallery-label]').forEach((label) => { label.textContent = `档案图鉴（已解锁结局 ${this.save.data.endings.length}/3）`; });
+      this.text('#ending-progress', `已解锁结局 ${this.save.data.endings.length}/4`);
+      this.text('#ending-unlocks', `档案图鉴（已解锁结局 ${this.save.data.endings.length}/4） · 本机死亡记录 ${this.save.data.deaths} 次`);
+      document.querySelectorAll('[data-gallery-label]').forEach((label) => { label.textContent = `档案图鉴（已解锁结局 ${this.save.data.endings.length}/4）`; });
       document.querySelectorAll('[data-gallery-ending]').forEach((entry) => {
         const unlocked = this.save.data.endings.includes(entry.dataset.galleryEnding);
         entry.classList.toggle('is-unlocked', unlocked);
@@ -1504,7 +1547,7 @@
       this.text('#notebook-progress', `已收集 ${count}/${Object.keys(CLUES).length} 条关键线索`);
       this.text('#notebook-count', `${count}/${Object.keys(CLUES).length}`);
       this.renderNotebook();
-      this.text('#cinema-unlocks', `已解锁结局：${this.save.data.endings.length} / 3`);
+      this.text('#cinema-unlocks', `已解锁结局：${this.save.data.endings.length} / 4`);
       document.querySelectorAll('[data-ending-badge]').forEach((badge) => {
         const unlocked = this.save.data.endings.includes(badge.dataset.endingBadge);
         badge.classList.toggle('is-unlocked', unlocked);
@@ -1529,7 +1572,7 @@
     }
 
     openCamera(id) {
-      if (this.state.stage !== 4 || ![1, 2, 3, 4].includes(id)) return;
+      if (!this.canWork() || this.state.stage !== 4 || ![1, 2, 3, 4].includes(id)) return;
       if (this.qte && id !== 4) this.resolveQte(true);
       this.activeCamera = id;
       this.state.cameras.add(id);
@@ -1551,12 +1594,14 @@
     }
 
     startQte() {
+      if (!this.canWork() || this.state.stage !== 4) return;
+      const token = this.nightToken();
       this.show('#camera-qte');
       this.body.classList.add('qte-on');
       this.qte = { deadline: performance.now() + 2500, remaining: 2500, timer: null };
       this.sound.alarm();
       const tick = () => {
-        if (!this.qte || this.qte.paused || document.hidden) return;
+        if (!this.tokenValid(token) || !this.qte || this.qte.paused || document.hidden) return;
         const remaining = Math.max(0, this.qte.deadline - performance.now());
         this.text('#qte-countdown', (remaining / 1000).toFixed(1));
         if (remaining <= 0) this.resolveQte(false);
@@ -1566,7 +1611,7 @@
     }
 
     resolveQte(success) {
-      if (!this.qte) return;
+      if (!this.canWork() || !this.qte) return;
       success = Boolean(success && (this.qte.paused ? this.qte.remaining > 0 : performance.now() < this.qte.deadline));
       clearInterval(this.qte.timer);
       this.qte = null;
@@ -1576,7 +1621,7 @@
       this.show('#camera-qte', false);
       this.state.checkpoint();
       if (!success) {
-        this.text('#camera-description', '画面自动断开。他记住了你的房号；下一轮将有五次红灯查房，松手时间更短。');
+        this.text('#camera-description', '画面自动断开。他记住了你的值班工牌；本次走廊巡房将有五次红灯，松手时间更短。');
         this.sound.impact();
       } else this.notice('你及时避开了他的视线。返回 0333 前，核对其余监控。');
       this.updateCameras();
@@ -1594,7 +1639,7 @@
 
     updateCameras(persist = true) {
       if (!this.$('#start-round')) return;
-      const ready = this.state.cameras.size === 4 && this.state.qteResolved;
+      const ready = this.canWork() && this.state.cameras.size === 4 && this.state.qteResolved;
       this.text('#camera-status', `已检查 ${this.state.cameras.size}/4 路监控${ready ? this.state.hardRound ? ' · 视线暴露：高难度查房（五轮红灯）' : ' · 视线已避开：常规查房（三轮红灯）' : ' · 请逐一打开并核对画面'}`);
       this.$('#start-round').disabled = !ready;
       if (ready) this.collect('monitor-record', true, this.$('#camera-close'));
@@ -1602,16 +1647,17 @@
       if (persist) this.state.checkpoint();
     }
 
-    isRoundActive() { return [2, 5].includes(this.state.stage) && this.round && !this.round.paused && ['safe', 'warning', 'red'].includes(this.round.phase); }
+    isRoundActive() { return this.canWork() && [2, 5].includes(this.state.stage) && this.round && !this.round.paused && ['safe', 'warning', 'red'].includes(this.round.phase); }
 
-    isolateRound(active) {
+    isolateRound(active, except = 'descent') {
       document.querySelectorAll('#main > *, .masthead, .utility, .desk, .notebook-dock').forEach((node) => {
-        if (node.id !== 'descent') node.inert = active;
+        if (node.id !== except) node.inert = active;
       });
       document.querySelectorAll('.tools button:not([data-open-gallery]), .tools a').forEach((node) => { node.inert = active; });
     }
 
     startRound(retry = false) {
+      if (!this.canWork()) return false;
       if (!this.state.synchronize()) { this.refreshSharedState(); return; }
       if (this.state.stage === 0 && this.state.firstNightReady) this.advance(1);
       if (this.page && this.page !== 'night') {
@@ -1623,6 +1669,7 @@
       if (![2, 5].includes(this.state.stage)) return;
       this.suspendedRound = false;
       this.roundVisitId = this.save.visitId;
+      const token = this.nightToken();
       this.renderStage();
       this.closeDesk();
       this.closeCamera();
@@ -1647,9 +1694,9 @@
       this.round = new RoundEngine({
         hard: this.state.hardRound,
         tutorial: this.state.stage === 2,
-        onPhase: (phase) => this.roundPhase(phase),
-        onDeath: (reason) => this.die(reason),
-        onComplete: () => this.completeRound(),
+        onPhase: (phase) => { if (this.tokenValid(token)) this.roundPhase(phase); },
+        onDeath: (reason) => { if (this.tokenValid(token)) this.die(reason); },
+        onComplete: () => { if (this.tokenValid(token)) this.completeRound(); },
         onHesitate: () => {
           this.body.classList.add('hesitate-on');
           this.text('#round-status', '你没有继续往下滚。他敲门了。绿灯仍亮，继续缓慢前进。');
@@ -1661,7 +1708,7 @@
       this.$('#descent').focus({ preventScroll: true });
       this.sound.resume();
       const tick = () => {
-        if (!this.round || ![2, 5].includes(this.state.stage)) return;
+        if (!this.tokenValid(token) || !this.round || ![2, 5].includes(this.state.stage)) return;
         this.round.update(performance.now());
         this.renderRound();
         if (['safe', 'warning', 'red'].includes(this.round.phase)) this.frame = setTimeout(tick, 33);
@@ -1730,21 +1777,12 @@
     }
 
     die(reason) {
+      if (!this.canWork() || this.round?.phase !== 'dead') return false;
       this.save.die();
-      this.renderMeta();
-      this.body.classList.add('caught-on', 'has-died');
-      this.text('#round-status', '查房失败 · 本轮已结束。');
-      this.text('#death-reason', `${reason} 本机死亡记录：${this.save.data.deaths} 次。已收集线索保留。`);
-      this.show('#round-hold', false);
-      this.show('#round-pause', false);
       this.sound.impact();
-      this.jumpTimer = setTimeout(() => {
-        if (this.round?.phase !== 'dead') return;
-        this.body.classList.remove('caught-on');
-        if (!this.reduced.matches) this.body.classList.add('jump-flash');
-        this.show('#retry-panel');
-        this.$('#retry-round').focus({ preventScroll: true });
-      }, this.reduced.matches ? 100 : 650);
+      this.isolateRound(false);
+      this.text('#death-reason', reason);
+      return this.chooseEnding('H');
     }
 
     leaveRound() {
@@ -1761,6 +1799,7 @@
     }
 
     completeRound() {
+      if (!this.canWork()) return false;
       const stage = this.state.stage;
       if (this.round?.phase !== 'complete' || !this.state.synchronize() || this.state.stage !== stage || this.roundVisitId !== undefined && this.roundVisitId !== this.save.visitId) { this.refreshSharedState(); return; }
       if (![2, 5].includes(stage)) return;
@@ -1777,7 +1816,8 @@
         this.show('#descent', false);
         this.$('#descent')?.classList.remove('is-active');
         this.renderJournal();
-        this.notice('天亮了。门缝里塞进一张纸条：“明日调查 1971 档案与陈护士日志。”');
+        this.tutorialMode = false;
+        this.notice('02:00 岗前熟悉已完成。值班室抽屉留有前任陈小雨的五页日志，请在 04:33 正式巡房前核对。');
         this.scrollTo('#morning-note');
         this.$('#morning-note')?.setAttribute('tabindex', '-1');
         this.$('#morning-note')?.focus({ preventScroll: true });
@@ -1785,7 +1825,7 @@
           this.show('#night-entry');
           this.show('#night-return');
           this.show('#night-begin', false);
-          this.text('#night-access-status', '02:00 首次交班已完成。门缝纸条：明日调查 1971 档案与陈护士日志。第 2 日来信已移交；返回日间继续调查。');
+          this.text('#night-access-status', '02:00 岗前熟悉已完成，仍是你上岗的第一夜。核对前任日志与四路监控，再执行 04:33 巡房。');
           this.scrollTo('#night-entry');
         }
         this.sound.doorLatch();
@@ -1803,15 +1843,9 @@
       this.text('.hud-instruction', '脚步声已远去 · 天亮前，推开房门');
       this.renderRound();
       this.renderEndingChoices();
+      this.text('#round-complete-continue', '返回 B 区值班室 · 整理交接档案');
+      this.text('.hud-instruction', '本次走廊巡房完成 · 继续核对前任滞留真相');
       this.sound.doorLatch();
-      if (this.save.data.booked) {
-        const message = '脚步声已经远去。推开 0333 号房门，在天亮前确认访客状态单。';
-        this.text('#desk-whisper-copy', message);
-        this.$('#desk-toggle')?.classList.add('is-urgent');
-        this.show('#desk-whisper');
-        clearTimeout(this.nurseTimer);
-        this.nurseTimer = setTimeout(() => this.show('#desk-whisper', false), 12000);
-      }
       this.$('#descent').scrollIntoView({ behavior: 'instant', block: 'start' });
       this.$('#round-complete-continue').focus({ preventScroll: true });
     }
@@ -1835,38 +1869,33 @@
 
     renderEndingChoices() {
       if (!this.$('#ending-choice-group')) return;
-      this.text('#ending-registration', this.save.data.booked ? '已签署长期入住预约' : '未登记的临时访客');
+      const nurse = this.canWork();
+      this.text('#ending-registration', nurse ? '新任夜班特护 · 顶替陈小雨原 B 区值班岗' : this.save.data.booked ? '已提交试住预约，留院归档' : '未预约的临时试住访客');
       this.text('#ending-clues', `${this.state.endingClueCount} / ${ENDING_CLUES.length} 条`);
-      this.text('#ending-requirement', this.state.canArchive
-        ? '全部线索已经闭合。留下、离开，或打开工牌背后的档案；确认后，本轮只有一个结局。'
-        : this.save.data.booked ? '预约已经归档，南侧出口已锁定；仍可补查公开制度与入职须知，拼齐全部档案后调查真相。'
-          : this.state.canEscape ? '你记得：不要锁门。南侧玫瑰园的出口仍开着；尚缺的档案也可回到页面补查。'
-            : '先看清每个出口的条件。可返回院史与来信补查线索，选择之前不会开始下一轮查房。');
-      const choices = [
-        ['#ending-b', '#ending-b-note', this.state.canEscape, '未登记 · 已知“不锁门”。南侧玫瑰园仍有出口。', '[条件未满足：你已被登记在册，或尚未知晓夜间门锁的秘密]'],
-        ['#archive-trigger', '#ending-c-note', this.state.canArchive, '全部线索已齐全。工牌 007 背后的 1971 年原始档案可以解密。', `[档案已加密：还缺 ${ENDING_CLUES.filter((id) => !this.state.has(id)).map((id) => CLUES[id].title).join('、')}]`]
-      ];
-      choices.forEach(([selector, note, unlocked, explanation, locked]) => {
-        const button = this.$(selector);
-        button.disabled = false;
-        button.setAttribute('aria-disabled', String(!unlocked));
-        button.setAttribute('title', unlocked ? explanation : locked);
-        button.classList.toggle('is-locked', !unlocked);
-        button.classList.toggle('is-unlocked', unlocked);
-        this.show(selector);
-        this.text(note, unlocked ? explanation : locked);
-      });
-      this.show('#ending-choice-group', !this.state.ending);
+      this.show('.ending-choice-a', false); this.show('.ending-choice-b', false);
+      this.show('.ending-choice-c', nurse && !this.state.ending);
+      this.show('#ending-choice-group', nurse && !this.state.ending);
+      const button = this.$('#archive-trigger');
+      if (button) {
+        const ready = nurse && this.state.canArchive && !this.state.ending;
+        button.disabled = false; button.setAttribute('aria-disabled', String(!ready));
+        button.classList.toggle('is-locked', !ready); button.classList.toggle('is-unlocked', ready); button.classList.toggle('is-mutated', ready);
+        this.text('#ending-c-note', ready ? '18 条线索已闭合。点击发光的手术刀，揭开 1971 原始病历。' : `共享手账还缺 ${ENDING_CLUES.length - this.state.endingClueCount} 条线索，可切换视角继续收集。`);
+      }
+      if (!this.state.ending) this.text('#ending-requirement', nurse ? '这是新任特护的交接台。集齐全部线索后可解密手术刀档案；试住预约不限制职工调查。' : '你的结局由 0333 室内躲避与预约记录决定。');
       this.renderMeta();
     }
 
     chooseEnding(id) {
       if (!this.state.choose(id)) {
         this.refreshSharedState();
-        if (this.state.stage === 6) this.notice(id === 'B' ? '出口尚未打开：不能有入住预约，并且需要知晓“不要锁门”。' : `档案尚未解密：已掌握 ${this.state.endingClueCount}/${ENDING_CLUES.length} 条线索，请按状态单补查。`);
+        if (id === 'C') this.notice( `档案尚未解密：已掌握 ${this.state.endingClueCount}/${ENDING_CLUES.length} 条线索，请按状态单补查。`);
         return false;
       }
-      this.body.classList.remove('round-complete');
+      this.generation = (this.generation || 0) + 1;
+      clearTimeout(this.patientFrame); clearTimeout(this.frame);
+      this.patientRoom?.stop(); this.isolateRound(false);
+      this.body.classList.remove('round-complete', 'round-active', 'patient-active');
       this.renderStage();
       this.closeDesk();
       this.dismissNurse();
@@ -1896,6 +1925,8 @@
       this.show('#cinema-card', false);
       this.show('#cinema-skip');
       this.show('#cinema-archive', false);
+      this.show('#cinema-relay', false);
+      this.show('#ending-relay', false);
       const lines = this.$('#cinema-lines');
       lines.replaceChildren();
       const paragraphs = ending.lines.map(() => {
@@ -1944,8 +1975,9 @@
       this.text('#ending-requirement', '本轮结局已归档。重新进入院区会重置本轮登记与线索，保留累计死亡数和结局徽章。');
       this.renderEndingPresentation();
       this.renderMeta();
-      this.text('#cinema-announcement', `${ending.title}。已解锁结局：${this.save.data.endings.length} / 3。可以返回院区或保留记忆开始二周目。`);
-      this.$('#cinema-return').focus({ preventScroll: true });
+      this.renderRelay?.();
+      this.text('#cinema-announcement', `${ending.title}。已解锁结局：${this.save.data.endings.length} / 4。${this.role === 'patient' ? 'B 区值班室的陈念接过了这份记录，可以接续她的夜班调查。' : '可以返回院区或保留记忆开始二周目。'}`);
+      (this.$('#cinema-relay:not([hidden]) [data-relay-nurse]') || this.$('#cinema-return')).focus({ preventScroll: true });
       this.$('#cinema-card').scrollIntoView({ behavior: this.reduced.matches ? 'instant' : 'smooth', block: 'nearest' });
     }
 
@@ -1959,6 +1991,7 @@
       }
       this.body.classList.toggle('permanent-stay', id === 'A');
       this.body.classList.toggle('ending-day', id === 'A' || id === 'B');
+      this.renderRelay?.();
       if (!id) { delete this.body.dataset.ending; return; }
       this.body.dataset.ending = id;
       const ending = ENDINGS[id];
@@ -1971,7 +2004,7 @@
         this.text('.hero-card small', '你的探访记录，已转为长期入住');
         document.querySelectorAll('.intake-trigger').forEach((button) => { button.hidden = true; });
         this.text('.head-phone', '0333');
-        this.text('.utility .header-width > span:last-child', '院内照护专线 · 0333');
+        this.text('.head-phone', '院内照护专线 · 0333');
       }
       if (id !== 'C') {
         this.body.dataset.night = 'false';
@@ -1987,7 +2020,7 @@
     }
 
     downloadCaseFile() {
-      if (!this.save.data.endings.includes('C') || this.state.ending !== 'C') return false;
+      if (!this.canWork() || !this.save.data.endings.includes('C') || this.state.ending !== 'C') return false;
       const archive = this.$('#archive-dialog');
       const body = [...archive.querySelectorAll('h2, h3, p')].map((node) => node.textContent).join('\r\n\r\n');
       const url = URL.createObjectURL(new Blob(['\ufeff', '原省立第三外科疗养所 · 1971 / 007\r\n房号：0333 · 访客：你\r\n\r\n', body], { type: 'text/plain;charset=utf-8' }));
@@ -2027,7 +2060,7 @@
       const list = this.$('#notebook-index');
       if (!list) return;
       if (!filed.includes(this.notebookSelection)) this.notebookSelection = filed.at(-1) || null;
-      const signature = `${filed.join(',')}|${this.notebookSelection}|${(this.save.data.run.evidence || []).join(',')}`;
+      const signature = `${filed.join(',')}|${this.notebookSelection}|${(this.save.data.run.evidence || []).join(',')}|${JSON.stringify(this.save.data.clueSources)}`;
       if (this.notebookSignature === signature) return;
       this.notebookSignature = signature;
       list.replaceChildren();
@@ -2044,6 +2077,8 @@
       });
       const clue = CLUES[this.notebookSelection];
       this.text('#notebook-page', clue ? `摘录 ${String(filed.indexOf(this.notebookSelection) + 1).padStart(2, '0')} / 私人留存` : '来访第一页 / 仅自己可见');
+      const origins = this.save.data.clueSources?.[this.notebookSelection] || (clue ? [this.notebookSelection.startsWith('journal-') ? 'nurse' : 'patient'] : []);
+      this.text('#notebook-origin', origins.map((role) => role === 'nurse' ? '[夜班值守]' : '[访客见闻]').join(' '));
       this.text('#notebook-title', clue?.title || '把不对劲的地方，先记下来。');
       const supplements = (this.save.data.run.evidence || []).map((id) => EVIDENCE[id]).filter((item) => item?.clue === this.notebookSelection);
       this.text('#notebook-excerpt', clue ? [clue.text, ...supplements.map((item) => `【${item.title}】\n${item.text}`)].join('\n\n') : '手账还是空白的。花园、档案室与家属来信里，也许有值得留意的细节。');
@@ -2080,7 +2115,9 @@
     openNotebook() {
       const dialog = this.$('#visitor-notebook');
       if (!dialog) return;
+      this.refreshSharedState();
       if (this.isRoundActive()) this.pauseRound();
+      this.pausePatientRoom();
       this.closeDesk();
       this.renderNotebook();
       if (!dialog.open) dialog.showModal();
@@ -2095,39 +2132,17 @@
       const choices = this.$('#desk-choices');
       if (!choices) return;
       choices.replaceChildren();
-      const choice = (label, action) => {
-        const button = document.createElement('button');
-        button.type = 'button'; button.textContent = label; button.addEventListener('click', action); choices.append(button);
-      };
-      const replies = [
-        ['王护士 · 日间值班台 · 在线', '欢迎来院。公开制度、院史与招聘资料均可查阅；花园照明由来访者自行开启。'],
-        ['王护士 · 黄昏值班台 · 在线', '前三封早期来信已经取出。每封按住 1.2 秒显影，读完即可签收首次夜间教学；花园灯和客服咨询均可稍后调查。'],
-        ['王护士 · 首夜值班台 · 在线', '02:00 的巡视尚未结束。绿灯时前进，预警亮起立即松手，红灯期间保持静止。Esc 可暂停值守。'],
-        ['王护士 · 第 2 日值班台 · 在线', '1971 卷宗已完成修复，五页交接残页和后三封来信已移交。有关出院、工牌、安神饮和陈护士的疑问，可以在下方逐项发送。'],
-        ['王护士 · 夜间值班台 · 在线', '04:29，请逐一核对四路监控。最后一路视线停留不要超过 2.5 秒。'],
-        ['王护士 · 04:33 值班台 · 在线', '0333 的门，请保持没有反锁。绿灯前进，红灯静止，安全期停下超过 3 秒会传来敲门声。'],
-        ['王护士 · 天亮前的最后一条回执', '脚步声已经远去。请推开房门，核对登记状态与线索记录，天亮前确认最后一个出口。']
-      ];
-      const reply = this.state.ending ? ['本轮来访已经归档。', '本机图鉴保留了这次记忆。清除访客缓存可开始新的来访，累计死亡和结局徽章仍会保留。'] : replies[this.state.stage];
-      this.text('#desk-greeting', reply[0]);
-      this.text('#desk-answer', `${reply[1]}${this.save.data.booked ? ' 本轮预约状态：已提交，南侧离院出口关闭。' : ''}${!this.save.available ? ' 本机存储不可用，本次记录仅在当前页面保留。' : ''}`);
+      const nurse = this.canWork();
+      this.text('#desk-greeting', nurse ? '王护士 · 新任特护交接通讯' : '王护士 · 0333 试住访客通讯');
+      this.text('#desk-answer', nurse ? '今晚是你接替陈小雨空缺的第一个夜班。先熟悉病区，再核对监控；日志原件在 B 区值班室抽屉。' : '你将在 B 区 0333 室短期试住。夜间请留在房间，04:33 门外有巡视，听清脚步后再行动。');
       const link = (label, path) => {
-        const anchor = document.createElement('a');
-        anchor.textContent = label;
-        anchor.href = this.href(path);
-        anchor.target = '_blank';
-        anchor.rel = 'noopener';
-        choices.append(anchor);
+        const anchor = document.createElement('a'); anchor.textContent = label;
+        anchor.href = this.href(this.rolePath(path)); anchor.target = '_blank'; anchor.rel = 'noopener'; choices.append(anchor);
       };
-      if (this.state.ending) choice('清除访客缓存（重置本局）', () => this.newVisit());
-      else {
-        link('查询院内公开记录', 'pages/archive.html#search-archive');
-        link('查阅院史与交接日志', 'pages/about.html');
-        link('阅读家属来信', 'pages/letters.html');
-        if (this.page === 'night' && [2, 5].includes(this.state.stage) && this.suspendedRound) choice('重新签收本轮值守', () => this.startRound(true));
-        if (this.state.stage <= 2 && this.state.firstNightReady) link('签收 02:00 首次巡视记录', 'pages/night.html?mode=tutorial');
-        if (this.state.stage >= 3 && this.state.investigationReady) link('接通 B 区夜间监控', 'pages/night.html');
-      }
+      link('查询院内公开记录', 'pages/archive.html#search-archive');
+      link('阅读家属来信', 'pages/letters.html');
+      if (nurse) { link('查阅前任交接日志', 'pages/about.html#journal-desk'); link('进入 B 区夜班', 'pages/night.html'); }
+      else { link('进入 0333 室内夜间', 'pages/night.html'); link('临床招聘 · 了解职工视角', 'pages/about.html#night-job'); }
       this.renderMeta();
     }
 
@@ -2148,6 +2163,7 @@
 
     pauseActivity() {
       const now = performance.now();
+      this.pausePatientRoom();
       if (this.activityPausedAt == null) this.activityPausedAt = now;
       this.clearClueFlights();
       this.renderDesk();
@@ -2177,7 +2193,7 @@
 
     startSystemEffects() {
       this.baseTitle = document.title;
-      const bar = this.$('#visitor-status')?.parentElement || this.$('#chat-visitor-status')?.parentElement;
+      const bar = this.$('#visitor-status')?.parentElement;
       if (bar && !this.$('[data-local-clock]')) {
         const clock = document.createElement('time');
         clock.dataset.localClock = '';
@@ -2218,6 +2234,7 @@
     }
 
     safeExit() {
+      this.stopNightActivity();
       this.cancelCinema();
       this.dismissNurse();
       clearTimeout(this.frame);
@@ -2260,7 +2277,10 @@
       });
       window.addEventListener('focus', () => { refresh(); this.resumeActivity(); });
       window.addEventListener('pageshow', () => { refresh(); this.resumeActivity(); });
-      document.addEventListener('visibilitychange', () => this.syncAudioPreference());
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) refresh();
+        this.syncAudioPreference();
+      });
       const unlock = () => { if (this.audioPreference.enabled) this.syncAudioPreference(true); };
       document.addEventListener('pointerdown', unlock, { passive: true });
       document.addEventListener('keydown', unlock);
@@ -2272,13 +2292,14 @@
       const signature = JSON.stringify(this.save.data);
       if (!reset && !result.changed && signature === this.sharedSignature) return;
       const oldStage = this.state.stage;
-      const endingChanged = this.save.data.run.ending !== this.state.ending;
-      if (reset || this.save.data.run.stage !== oldStage) {
+      const currentEnding = this.role === 'patient' ? this.save.data.patientRun.ending : this.save.data.run.ending;
+      const endingChanged = currentEnding !== this.state.ending;
+      if (reset || (this.canWork() && this.save.data.run.stage !== oldStage)) {
         this.stageSince = performance.now();
         this.hintLevel = 0;
         this.dismissNurse();
       }
-      if (reset || this.save.data.run.stage !== oldStage || endingChanged) {
+      if (reset || (this.canWork() && this.save.data.run.stage !== oldStage) || endingChanged) {
         this.cancelHolds();
         this.pauseRound();
         clearTimeout(this.frame);
@@ -2293,8 +2314,8 @@
         this.body.classList.remove('qte-on', 'hesitate-on');
         this.activeCamera = null;
       }
-      if (reset || endingChanged) this.cancelCinema();
-      if (reset || this.save.data.run.ending) {
+      if (reset || endingChanged) { this.stopNightActivity(); if (reset) this.role = 'patient'; }
+      if (reset || currentEnding) {
         this.chatTimers?.forEach((timer) => clearTimeout(timer));
         this.chatTimers?.clear();
         this.pendingWarning = false;
@@ -2320,7 +2341,7 @@
         this.text('#theatre-lamp span:not(.dot)', '打开花园灯');
         this.journalPage = 1;
       }
-      this.state = new GameState(this.save);
+      this.state = new GameState(this.save, this.role);
       if (!this.round) this.suspendedRound = [2, 5].includes(this.state.stage);
       this.restoreClues();
       this.renderStage();
@@ -2344,23 +2365,32 @@
 
     prepareNight() {
       if (this.page !== 'night') return;
-      if (this.state.stage === 0 && this.state.firstNightReady) this.advance(1);
-      if (!this.tutorialMode && this.state.stage === 3 && this.state.investigationReady) this.advance(4);
+      const nurse = this.canWork();
+      if (!nurse) {
+        this.show('#night-entry', false); this.show('#observation', false); this.show('#descent', false);
+        this.show('#journal-drawer', false); this.show('#journal-desk', false);
+        this.show('#patient-entry', !this.state.ending && !this.patientRoom);
+        this.text('#patient-access-status', this.requestedRole === 'nurse' && !this.save.data.enrolled ? '员工权限未登记。请由顶部切换入口前往临床招聘；当前按试住访客进入 0333 室。' : '你已被安排在 B 区 0333 室内。04:33 门外有人巡视，安全时检查物品，红灯时按住屏息并保持静止。');
+        this.text('#patient-begin', this.save.data.patientRun.survived ? '恢复 0333 记录 · 推门离开' : this.patientRoom?.paused ? '继续 0333 室内躲避' : '进入 0333 室 · 开始试住夜间');
+        this.text('#page-title', '0333 室 · 访客试住夜间');
+        this.text('.page-heading .page-lede', '你被安排在 B 区 0333 室内。凌晨 04:33，门外的皮鞋声越来越近。');
+        this.text('.page-heading .kicker', 'PATIENT VIEW / ROOM 0333 / 04:33');
+        return;
+      }
+      this.show('#patient-entry', false); this.show('#patient-room', false); this.show('#journal-drawer');
+      if (this.state.stage === 0) this.advance(1);
+      if (this.state.stage === 3 && this.state.investigationReady) this.advance(4);
       const stage = this.state.stage;
-      const tutorialEntry = this.tutorialMode || !this.save.data.run.tutorialComplete && stage <= 2;
-      const tutorial = tutorialEntry && [1, 2].includes(stage) && this.state.firstNightReady;
-      const final = !this.tutorialMode && [4, 5].includes(stage);
-      this.show('#night-entry', stage < 6 && (stage < 4 || this.tutorialMode || this.suspendedRound));
-      const canBegin = tutorial || final && stage === 5;
+      const tutorial = [1, 2].includes(stage);
+      const canBegin = !this.state.ending && (tutorial || stage === 5);
+      this.show('#night-entry', !this.state.ending && (stage < 4 || this.suspendedRound));
       this.show('#night-begin', canBegin);
-      const begin = this.$('#night-begin');
-      if (begin) begin.disabled = !canBegin;
-      this.show('#night-return', this.save.data.run.tutorialComplete);
-      this.text('#night-access-status', tutorialEntry
-        ? this.save.data.run.tutorialComplete ? '首次交班已完成。门缝纸条：明日调查 1971 档案与陈护士日志。第 2 日已开放，请返回日间来信频道。' : tutorial ? '02:00 首次值守。绿灯按住前进；红灯前松手，保持静止。准备好后签收交班。' : '交班尚未开放。请先显影前三封家属来信，即可签收教学；无需先开花园灯或咨询客服。'
-        : stage >= 4 ? '04:29 监控室已接通。核对四路画面，CAM 04 请在 2.5 秒内回避视线。' : 'B 区夜间监控室尚未开放。请先完成首次交班，再核验六封来信、五页日志、1971 卷宗和王护士的私信。');
-      this.text('#night-begin', tutorial ? '签收 02:00 首次交班 · 开始教学巡房' : '继续 04:33 夜间查房');
-      if (this.tutorialMode && stage >= 3) this.show('#observation', false);
+      const begin = this.$('#night-begin'); if (begin) begin.disabled = !canBegin;
+      this.show('#night-return', !canBegin);
+      this.text('#night-access-status', tutorial ? '你是顶替陈小雨空缺的新任特护。今晚 02:00 先熟悉走廊，04:33 再核对监控并正式巡房。' : '04:29 员工监控已接通。核对 CAM 01–04；最后一路必须在 2.5 秒内回避视线。前任日志保存在值班室抽屉。');
+      this.text('#night-begin', tutorial ? '02:00 岗前熟悉 · 开始首次值守' : '恢复 04:33 手电筒巡房');
+      this.text('#page-title', '新任夜班特护 · 第一个夜班');
+      this.text('.page-heading .page-lede', '接替陈小雨空缺的第一夜：交接、核对四路监控、持手电筒执行 B 区巡房。');
     }
 
     async toggleSharedAudio() {
@@ -2403,12 +2433,16 @@
     }
 
 
-    newVisit() {
+    newVisit(clearAll = false) {
       const dialog = this.$('#reset-dialog');
+      this.resetAll = clearAll === true;
+      this.text('#reset-title', this.resetAll ? '清空全部游戏记录？' : '重置本局游戏？');
+      this.text('#reset-preserved', this.resetAll ? '聊天记录、累计死亡数和已解锁结局也会清空。确认后从头开始。' : '累计死亡数和已解锁结局会保留。');
       if (!dialog.open) dialog.showModal();
     }
 
     resetVisit() {
+      this.stopNightActivity();
       this.clearClueFlights();
       this.cancelCinema();
       this.dismissNurse();
@@ -2420,8 +2454,14 @@
       this.journalPage = 1;
       this.$('#desk-messages')?.replaceChildren();
       this.show('#archive-result', false);
-      if (this.save.newVisit()) {
-        window.location.replace(this.page ? this.href('index.html') : window.location.pathname + window.location.search);
+      const clearAll = this.resetAll === true;
+      const persisted = this.save.newVisit(clearAll);
+      if (clearAll) {
+        try { window.sessionStorage.removeItem('meilu_chat_briefed'); } catch { /* The new run remains playable without session storage. */ }
+      }
+      this.resetAll = false;
+      if (persisted) {
+        window.location.replace(this.page ? this.href(this.page === 'chat' ? 'chat.html' : 'index.html') : window.location.pathname + window.location.search);
         return;
       }
       clearTimeout(this.frame);
@@ -2439,7 +2479,7 @@
       this.pointerPosition = null;
       this.lit = false;
       this.suspendedRound = false;
-      this.state = new GameState(this.save);
+      this.state = new GameState(this.save, this.role);
       this.body.classList.remove('round-active', 'round-paused', 'has-died', 'caught-on', 'jump-flash', 'hesitate-on', 'qte-on', 'ending-day', 'permanent-stay', 'round-complete', 'cinema-open');
       delete this.body.dataset.ending;
       this.root.style.removeProperty('--descent');
@@ -2489,10 +2529,13 @@
       this.renderDesk();
       this.renderEndingChoices();
       window.scrollTo({ top: 0, behavior: 'instant' });
-      this.notice('新的来访已开始。本机存储不可用，死亡和结局记录仍保留在当前页面；刷新或关闭页面后将无法保留。');
+      window.dispatchEvent?.(new Event('meilu:evidence'));
+      this.notice(clearAll ? '全部游戏记录已在当前页面清空。本机存储不可用，其他页面的记录可能未能清除。' : '新的来访已开始。本机存储不可用，死亡和结局记录仍保留在当前页面；刷新或关闭页面后将无法保留。');
     }
   }
 
+  const roleController = typeof module === 'object' && module.exports ? require('./role-controller.js') : window.MeiluRoleController;
+  Object.assign(MeiluGame.prototype, roleController);
   const shared = typeof module === 'object' && module.exports ? require('./shared-state.js') : window.MeiluSharedState;
   const SharedSaveManager = shared.createSharedSaveManager(SaveManager);
   const AUDIO_KEY = 'meilu_audio_settings';
@@ -2503,7 +2546,7 @@
     try { const value = JSON.parse(window.localStorage.getItem(AUDIO_KEY)); return { enabled: value?.enabled === true, updatedAt: Number(value?.updatedAt) || 0 }; }
     catch { return { enabled: false, updatedAt: 0 }; }
   }
-  const api = { SaveManager, SharedSaveManager, GameState, RoundEngine, SoundEngine, CLUES, EVIDENCE, ENDING_CLUES, ENDINGS, EndingSequence, MeiluGame, sampleClueFlight, CLUE_FLIGHT_DURATION };
+  const api = { PatientRoomEngine: roles.PatientRoomEngine, SaveManager, SharedSaveManager, GameState, RoundEngine, SoundEngine, CLUES, EVIDENCE, ENDING_CLUES, ENDINGS, EndingSequence, MeiluGame, sampleClueFlight, CLUE_FLIGHT_DURATION };
   if (typeof module === 'object' && module.exports) module.exports = api;
   if (typeof window !== 'undefined') window.MeiluCore = api;
   if (typeof document !== 'undefined' && document.body?.dataset.page) {
@@ -2519,19 +2562,5 @@
       }
     }
     window.meiluGame = new MeiluGame();
-    if (document.body.dataset.page === 'chat') {
-      const update = () => {
-        const save = window.meiluGame.save;
-        save.refresh();
-        const count = document.getElementById('chat-clue-count');
-        const status = document.getElementById('chat-visitor-status');
-        if (count) count.textContent = save.data.clues.length + '/18';
-        if (status) status.textContent = save.data.run.tutorialComplete ? '第 2 日调查已开放' : save.data.clues.includes('extra-chair') ? '花园异常已记录 · 来信阅览开放' : '等待进入梅麓官网';
-      };
-      window.addEventListener('storage', (event) => { if (!event.key || event.key.startsWith(SaveManager.KEY)) update(); });
-      window.addEventListener('meilu:evidence', update);
-      window.addEventListener('focus', update);
-      update();
-    }
   }
 })();

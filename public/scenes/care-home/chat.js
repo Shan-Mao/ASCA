@@ -18,7 +18,7 @@
     Object.freeze({ message: '有些事在聊天室里说不清，他们后台会盯着关键词。我把他们官网发你，你自己点进去看吧——注意看他们的院史和家属来信。', choices: Object.freeze([]) })
   ]);
   const SITE_CARD = Object.freeze({
-    href: './index.html?from=chat', image: './media/building.jpg', alt: '梅麓疗养院的院区建筑与庭院',
+    href: './index.html?from=chat&role=patient', image: './media/building.jpg', alt: '梅麓疗养院的院区建筑与庭院',
     title: '梅麓疗养院 MEILU CARE — 把日子，过得轻一点。',
     summary: '城郊半山园林式疗养院 · 24 小时照护 · 长期调养与康复训练', footer: 'asca-meilu.care · 点击进入官方网站 →'
   });
@@ -151,6 +151,7 @@
     const history = Object.fromEntries(Object.entries(CHANNELS).map(([key, value]) => [key, [...value]]));
     let activeView = 'private'; let sidebarOpen = false; let soundEnabled = true; let disposed = false; let rescue = false; let unread = false; let titleTimer = null;
     let visitId = host.meiluGame?.save.visitId;
+    let replyGeneration = 0;
     let echo = false; let echoWithdrawn = false; let echoTimer = null; let echoImage = null; let echoStartedAt = null; let echoRemaining = ECHO_DURATION; let echoGeneration = 0;
     const make = (tag, cls, text) => { const node = doc.createElement(tag); if (cls) node.className = cls; if (text !== undefined) node.textContent = text; return node; };
     const listen = (target, type, handler) => { if (!target?.addEventListener) return; target.addEventListener(type, handler); listeners.push(() => target.removeEventListener(type, handler)); };
@@ -231,7 +232,8 @@
       const id = activeView + ':' + key; if (used.has(id)) return; used.add(id);
       const view = activeView; history[view].push({ sender: '你', ...own });
       render(conversation.getState(), 'choice'); $('typing-status').textContent = '对方正在输入…';
-      const timer = setTimeout(() => { pending.delete(timer); if (disposed) return; history[view].push(reply); if (activeView === view) render(conversation.getState(), 'reply'); }, TYPING_DELAY); pending.add(timer);
+      const generation = replyGeneration;
+      const timer = setTimeout(() => { pending.delete(timer); if (disposed || generation !== replyGeneration) return; history[view].push(reply); if (activeView === view) render(conversation.getState(), 'reply'); }, TYPING_DELAY); pending.add(timer);
     }
     function render(state, reason) {
       if (disposed) return;
@@ -263,11 +265,20 @@
         const grid = make('div', 'sticker-picker-grid'); Object.keys(STICKERS).forEach((id) => { const button = make('button', 'sticker-pick'); button.type = 'button'; button.setAttribute('aria-label', '发送' + STICKERS[id].title); button.innerHTML = stickerMarkup(id); listen(button, 'click', () => { const own = { sender: '你', sticker: id }; if (privateView) state.history.push(own); else history[activeView].push(own); render(state, 'sticker'); }); grid.append(button); }); tray.append(grid); options.append(tray);
       }
       $('composer-note').textContent = privateView && state.phase === 'complete' ? '官网将在新标签页打开。保持这个聊天室在线。' : '预设消息与贴纸只保留在本次虚构聊天中。';
-      $('restart-chat').disabled = !privateView || echo;
+      $('restart-chat').disabled = false;
       if ((reason === 'reply' || reason === 'start') && !doc.hidden) notifier.play();
       scrollToLatest(); startEcho();
     }
     const conversation = createConversation({ onChange: render, onComplete: () => recordBriefing(host) });
+    function restartChat() {
+      if (disposed) return;
+      pauseEcho(); replyGeneration += 1; pending.forEach(clearTimeout); pending.clear();
+      Object.entries(CHANNELS).forEach(([view, records]) => { history[view] = [...records]; }); used.clear();
+      rescue = false; echo = false; echoWithdrawn = false; echoImage = null; echoRemaining = ECHO_DURATION;
+      unread = false; clearInterval(titleTimer); doc.title = ROOM_NAME;
+      navButtons.forEach((button) => button.classList.remove('has-new-message'));
+      conversation.reset(); switchView('private');
+    }
     function setSidebar(open, restoreFocus = true) {
       sidebarOpen = open; doc.body.classList.toggle('sidebar-is-open', open); $('conversation').inert = open; $('sidebar-backdrop').hidden = !open; $('open-sidebar').setAttribute('aria-expanded', String(open));
       if (open) { pauseEcho(); $('close-sidebar').focus(); } else { startEcho(); if (restoreFocus) $('open-sidebar').focus(); }
@@ -289,10 +300,7 @@
       save.refresh?.();
       let changed = false;
       if (visitId !== save.visitId) {
-        pauseEcho(); echo = false; echoWithdrawn = false; echoImage = null; echoRemaining = ECHO_DURATION;
-        visitId = save.visitId; rescue = false; unread = false; clearInterval(titleTimer); doc.title = ROOM_NAME;
-        navButtons.forEach((button) => button.classList.remove('has-new-message'));
-        if (!doc.hidden && activeView === 'private') conversation.resume();
+        visitId = save.visitId; restartChat();
         changed = true;
       }
       if (!rescue && save.data.clues.length >= 6) {
@@ -317,7 +325,7 @@
     listen($('open-sidebar'), 'click', () => setSidebar(true)); listen($('close-sidebar'), 'click', () => setSidebar(false)); listen($('sidebar-backdrop'), 'click', () => setSidebar(false));
     listen($('chat-lightbox-close'), 'click', () => $('chat-lightbox').close());
     listen(doc, 'keydown', (event) => { if (sidebarOpen && event.key === 'Escape') { event.preventDefault(); setSidebar(false); } });
-    listen($('restart-chat'), 'click', () => conversation.reset());
+    listen($('restart-chat'), 'click', () => host.meiluGame?.newVisit(true));
     listen($('sound-toggle'), 'click', () => { soundEnabled = !soundEnabled; notifier.setEnabled(soundEnabled); $('sound-toggle').textContent = soundEnabled ? '提示音：开' : '提示音：关'; $('sound-toggle').setAttribute('aria-pressed', String(soundEnabled)); if (soundEnabled) void notifier.unlock(); });
     listen(doc, 'pointerdown', () => { void notifier.unlock(); }); listen(doc, 'keydown', () => { void notifier.unlock(); });
     listen(doc, 'visibilitychange', () => { if (doc.hidden) { conversation.pause(); pauseEcho(); } else { checkRescue(); if (activeView === 'private') { if (!echo) conversation.resume(); unread = false; clearInterval(titleTimer); } startEcho(); } });

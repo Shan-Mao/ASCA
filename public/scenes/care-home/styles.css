@@ -1751,7 +1751,27 @@ body.patient-active { overflow:hidden; }
  .patient-room-controls button { flex:1; }
  #patient-room-status { font-size:14px; }
 }
+.relay-pass, .relay-scene { position:relative; isolation:isolate; padding:clamp(18px,3vw,30px); border:1px solid #8c9c84; border-radius:6px; background:#f2efdf; color:#24352b; line-height:1.9; overflow:hidden; text-align:left; }
+.relay-pass { max-width:760px; margin-top:12px; box-shadow:0 8px 32px #0004; }
+.relay-pass h3, .relay-scene h3 { margin:8px 0 12px; font-family:var(--serif); font-size:clamp(20px,2.5vw,27px); }
+.relay-overline { font:13.5px/1.7 var(--mono); letter-spacing:.08em; color:#4c6052; }
+.relay-pass .relay-red { margin-block:12px; color:#892e29; }
+.patient-room .relay-pass button { color:#f6f8ef; background:#294935; }
+.relay-scene { margin-block:24px; background:#12201c; color:#e5ecdf; border-color:#687a6b; }
+.relay-scene h3, .relay-scene .relay-overline { color:#d2e1c7; }
+.relay-scene [data-relay-copy] { position:relative; margin-bottom:20px; color:#e5ecdf; font-size:16px; }
+.relay-scene button { position:relative; white-space:normal; text-align:left; max-width:100%; min-height:48px; }
+.relay-static { display:none; position:absolute; inset:0; z-index:-1; pointer-events:none; opacity:.14; background:repeating-linear-gradient(0deg,transparent 0 3px,#c4d6bd 4px 5px); }
+.relay-scene[data-relay-ending="A"] .relay-static { display:block; animation:relay-interference .24s steps(2) 4; }
+@keyframes relay-interference { to { transform:translateY(5px); opacity:.3; } }
+.relay-code-form { display:grid; gap:12px; margin-top:22px; padding-top:20px; border-top:1px solid #b7c6ad; }
+.relay-code-form input { min-width:0; width:100%; min-height:48px; padding:12px; border:1px solid #70826c; border-radius:4px; background:#fffef8; color:#24352b; font:16px/1.5 var(--mono); }
+.relay-code-form input[aria-invalid="true"] { border-color:#9b3b31; }
+.relay-code-form :focus-visible { outline:2px solid #496c42; outline-offset:3px; }
+.relay-code-form button { white-space:normal; min-height:48px; }
+.relay-code-form p { margin:0; font-size:14px; }
+body[data-page="chat"] .role-utility { display:none; }
 @media(prefers-reduced-motion:reduce) {
- #archive-trigger.is-mutated svg { animation:none; }
+ #archive-trigger.is-mutated svg, .relay-static { animation:none !important; }
  .patient-door-handle { transition:none; }
 }

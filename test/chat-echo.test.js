@@ -115,6 +115,51 @@ test('shared reset clears channel replies, used choices and pending callbacks', 
   } finally { f.chat.destroy(); }
 });
 
+test('confirmed local reset removes the 0333 intrusion and cancels the pending private reply', () => {
+  for (const storage of [new MapStorage(), null]) {
+    const f = fixture(storage);
+    try {
+      Object.keys(CLUES).slice(0, 6).forEach((id) => f.save.collect(id));
+      f.host.emit('meilu:evidence');
+      assert.match(f.text(), /0333 号访客，夜深了，请回到你的房间/);
+      assert.equal(f.chat.conversation.choose('A', 0), true);
+      const stale = f.callbacks.at(-1);
+      f.save.newVisit(true); f.host.emit('meilu:reset');
+      stale(); f.tick(2000);
+      assert.equal(f.chat.conversation.getState().round, 0);
+      assert.doesNotMatch(f.text(), /MEILU_007|0333 号访客|上个月刚去过/);
+      assert.deepEqual(f.save.data.clues, []);
+      assert.equal(f.elements.get('restart-chat').disabled, false);
+      assert.equal(f.chat.conversation.choose('B', 0), true); f.tick(1500);
+      assert.equal(f.chat.conversation.getState().round, 1);
+    } finally { f.chat.destroy(); }
+  }
+});
+
+test('LETTER 207 brings visitor 03 online with one persistent recruitment DM and reset clears it', () => {
+  const f = fixture();
+  try {
+    assert.equal(f.elements.get('relay-presence').classList.contains('is-offline'), true);
+    f.chat.switchView('visitor-03'); assert.doesNotMatch(f.text(), /交接通行码：N-0433/);
+    f.chat.switchView('private');
+    f.writer.collect('letter-207', 'patient'); f.host.emit('focus');
+    assert.equal(f.elements.get('relay-presence').classList.contains('is-offline'), false);
+    assert.equal(f.nav.find((node) => node.dataset.view === 'visitor-03').classList.contains('has-new-message'), true);
+    f.chat.switchView('visitor-03');
+    for (const type of ['focus', 'pageshow', 'meilu:evidence']) f.host.emit(type);
+    assert.equal(f.text().split('交接通行码：N-0433').length - 1, 1);
+    assert.match(f.text(), /亲姐姐|亲妹妹/);
+    assert.equal(f.save.data.enrolled, false);
+    const reloaded = fixture(f.storage);
+    try { reloaded.chat.switchView('visitor-03'); assert.match(reloaded.text(), /交接通行码：N-0433/); }
+    finally { reloaded.chat.destroy(); }
+    f.save.newVisit(true); f.host.emit('meilu:reset');
+    f.chat.switchView('visitor-03');
+    assert.doesNotMatch(f.text(), /交接通行码：N-0433/);
+    assert.equal(f.elements.get('relay-presence').classList.contains('is-offline'), true);
+  } finally { f.chat.destroy(); }
+});
+
 test('echo eligibility starts at nine clues or a completed first patrol, with a bundled photo', () => {
   assert.equal(hasNightEcho({ clues: Array(8), run: {} }), false);
   assert.equal(hasNightEcho({ clues: Array(9), run: {} }), true);

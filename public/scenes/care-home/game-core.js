@@ -5,7 +5,7 @@
   const roles = typeof module === 'object' && module.exports ? require('./role-state.js') : window.MeiluRoles;
   const CLUES = Object.freeze({
     'extra-chair': { title: '第十三把椅子', text: '花园灯故障后，十二个房间的藤架下出现了第十三把椅子。' },
-    'archive-1971': { title: '1971 · 被注销的工牌', text: '原省立第三外科疗养所因记忆剥离与神经阻断实验被封存。主刀医师工牌 007 于 1971 年 9 月 14 日注销，通往 B 区地下室的走廊无法被水泥封死。' },
+    'archive-1971': { title: '1971 · 被注销的工牌', text: '原省立第三外科疗养所主刀医师周明远（007）于 1971 年研发草本安神合剂与神经阻断术，切除痛苦记忆锚点。工牌于 1971 年 9 月 14 日注销，供体计划却在地下继续。' },
     'no-discharge': { title: '2018 · 消失的窗口', text: '档案室不再设立“出院办理窗口”，所有档案统一归入“长期静养”。' },
     'letter-041': { title: 'LETTER 041 · 床边的鞋印', text: '夜间床边有人站着。早上总多出一双鞋印。' },
     'letter-088': { title: 'LETTER 088 · 不是家属的签名', text: '探访登记的日期没有错，签名却不属于任何一位家属。' },
@@ -19,16 +19,16 @@
         '若你发现自己被分配至 0333 号房，请数清屋内的椅子数量。'
       ]
     },
-    'monitor-record': { title: '04:33 · 不在排班表上的人', text: '四路监控已核对。三号房登记人数为 0，门外员工的工牌却在 1971 年已注销。' },
+    'monitor-record': { title: '04:33 · 不在排班表上的人', text: '04:33 药效达到峰值，年迈的周明远仍佩戴 1971 年注销的 007 工牌检查供体脑波。反锁房门会暴露清醒戒备，使大脑容器不再适合移植。' },
     'letter-004': { title: 'LETTER 004 · 停在昨天的人', text: '二十多年过去，父亲仍以为昨天才入住，甚至忘记了孩子的名字。' },
-    'letter-119': { title: 'LETTER 119 · 安神饮的成分', text: '未喝完的茶被带去化验：神经抑制剂正在抹掉长者的记忆。' },
-    'letter-207': { title: 'LETTER 207 · 没有外地分院', text: '陈护士穿着病号服坐在玫瑰架下，反复念着“现在是 1971 年”。' },
+    'letter-119': { title: 'LETTER 119 · 安神饮的成分', text: '化验确认所谓草本安神合剂是高浓度神经抑制剂，配合神经阻断术剥离痛苦记忆。04:33 是每夜药效峰值。' },
+    'letter-207': { title: 'LETTER 207 · 没有外地分院', text: '陈念写给姐姐陈小雨的寻人来信：所谓外地分院并不存在，姐姐被洗去记忆，穿病号服滞留院内。显影后回聊天室寻找匿名访客 03。' },
     'nutrition-record': { title: '20:30 · 统一配送的安神饮', text: '每天 20:30 的琥珀色无标签玻璃杯，与来信里的化验结果指向同一份配方。' },
     'journal-1': { title: '陈护士日志 · 第 1 页', text: '入职第 1 夜：22°C 的 B 区出现白雾，空置的三号房床单却凹陷。' },
     'journal-2': { title: '陈护士日志 · 第 2 页', text: '入职第 3 夜：老人重复昨天的对话。倒掉安神饮后，记忆开始清醒。' },
     'journal-3': { title: '陈护士日志 · 第 3 页', text: '入职第 5 夜：监控中出现两个凹陷，白大褂的工牌刻着 1971 - 007。' },
     'journal-4': { title: '陈护士日志 · 第 4 页', text: '入职第 6 夜：反锁三道的门早晨敞开，湿鞋印一直延伸到床头。' },
-    'journal-5': { title: '陈护士日志 · 最后一页', text: '陈护士被调去 0333。1,204 是未能离院的人数；别预约，别锁门，天亮前往南侧玫瑰园跑。' },
+    'journal-5': { title: '陈护士日志 · 最后一页', text: '陈小雨被调去 0333 空白大脑供体准备室。1,204 是永久滞留在昨天的记忆标本；年轻试住者被列入 VIP 身份与记忆移植供体库。' },
     'nurse-warning': { title: '王护士撤回的私信', text: '后台监控看得到。04:33 查房时千万别动、别锁门，熬过去后立刻往南侧花园跑。' }
   });
   const EVIDENCE = Object.freeze({
@@ -37,11 +37,11 @@
     'forum-history': { clue: 'archive-1971', title: '青槐旧帖 · 三号院的前身', text: '青槐老居民：老一辈都叫那地方“三号院”，1971 年秋全院拉警戒线，荒废二十多年后，1998 年翻盖成梅麓。' },
     'forum-nurse-warning': { clue: 'night-contract', title: '青槐旧帖 · 6 楼陈小雨的警告', text: '别去！千万别签试住单！他们每晚八点半发的安神茶里加了东西，一楼出院窗口早就拆了！还有，B区夜里根本不止一个人值班——' },
     'forum-warning': { clue: 'night-contract', title: '被折叠的 7 楼 · 两条保命规矩', text: '如果已经进去了，记住两条保命规矩：1. 晚上睡觉绝对不要反锁房门；2. 凌晨 04:33 听到走廊有皮鞋声，闭眼装睡，千万别看工牌编号 007 的医生！' },
-    'staff-roster': { clue: 'monitor-record', title: '内网排班 · 已注销工号仍在打卡', text: '今晚值班：接替陈小雨空缺的新任 B 区夜班特护。0333 室：临时试住访客。[04:33:00] 工号 007（已注销 · 1971-09-14）在 B 区 0333 室门外打卡。' },
+    'staff-roster': { clue: 'monitor-record', title: '内网排班 · 已注销工号仍在打卡', text: '今晚值班：N-0433 陈念，接替姐姐陈小雨空缺的首个夜班。0333 室：试住者林默。[04:33:00] 工号 007 周明远（已注销 · 1971-09-14）在供体准备室门外打卡。' },
     'patient-badge': { clue: 'archive-1971', title: '0333 门缝 · 工牌残片', text: '金属残片刻着 1971 - 007。背面印记能与职工端的封存档案相互核验。' },
     'patient-password': { clue: 'monitor-record', title: '0333 床底 · 密码残片', text: '床底的纸条写着 0333。交接终端可以据此解密历史滞留档；记住口令并不代表已经入职。' },
-    'staff-pharmacy': { clue: 'nutrition-record', title: '中心药房 · 夜间领用原液', text: '20:00 领用草本安神合剂原液：高浓度东莨菪碱/记忆阻断复合制剂，配送范围为全院长者及 B 区新入住访客。' },
-    'staff-draft': { clue: 'no-discharge', title: '王护士未发送草稿 · 第 1,205 号访客', text: '只要在首页或任何页面提交“预约参观”表单，0333 号房床位就会自动锁定；如果没签字又发现了陈小雨的日记，通知 B 区把南侧花园门提前落锁。' }
+    'staff-pharmacy': { clue: 'nutrition-record', title: '中心药房 · 夜间领用原液', text: '20:00 领用草本安神合剂原液：高浓度东莨菪碱/记忆阻断复合制剂。20:30 全院配送，04:33 药效峰值配合神经阻断与供体脑波评估。' },
+    'staff-draft': { clue: 'no-discharge', title: '王护士未发送草稿 · 第 1,205 号访客', text: '第 1,205 号访客林默通过免费试住进入 0333。预约提交即锁定供体床位；独居、年轻、失眠，符合 VIP 身份与记忆移植匹配。睡前诱导反锁，以识别供体是否仍有清醒戒备。' }
   });
   const FIRST_LETTERS = Object.freeze(['letter-004', 'letter-041', 'letter-088']);
   const LETTERS = Object.freeze([...FIRST_LETTERS, 'letter-119', 'letter-207', 'letter-333']);
@@ -50,23 +50,23 @@
   const ENDINGS = Object.freeze({
     A: {
       title: '结局 A · 1998 — FOREVER',
-      copy: '欢迎回家，0333 号长者。入住期限：1998 — FOREVER。',
-      lines: ['你关上了门，躺回柔软的床铺。', '22°C 的微风吹散了所有让人疲惫的记忆。', '上午十点，玫瑰藤架下又多了一把椅子。', '欢迎回家，0333 号长者。']
+      copy: '林默忘记了失联的好友，也忘记了来这里的原因。欢迎回家，0333 号长者。入住期限：1998 — FOREVER。',
+      lines: ['你关上了门，躺回柔软的床铺。高浓度神经抑制剂让痛苦的记忆锚点逐一断开。', '林默这个名字，与寻找 @林间听风的念头一起变得很轻。你也成为了永久滞留在“昨天”的记忆标本。', '上午十点，玫瑰藤架下又多了一把椅子。欢迎回家，0333 号长者。', '画面忽然被监控雪花覆盖。B 区值班室里，第一夜上岗的陈念正盯着屏幕中呆坐的林默。她低声说：姐姐，我会把你们的名字找回来。']
     },
     B: {
       title: '结局 B · 15 分钟之外',
-      copy: '你走出了院区。手机里那个无法删除的号码，仍在等待下一次接通。',
-      lines: ['你没有锁门，在白大褂转身的一瞬溜进了南侧花园。', '穿过那条刚好 15 分钟的林荫小路，身后的红砖楼逐渐消失在晨雾里。', '你回到了喧嚣、沉重却真实的现实世界。', '只是手机通讯录里，多了一个无法删除的号码：0571 8800 3366。']
+      copy: '林默逃回了白昼，掌心仍攥着陈念塞出的 N-0433 工号卡。寻找好友与姐姐的调查，由 B 区值班室继续。',
+      lines: ['你没有锁门，在白大褂转身的一瞬溜进了南侧花园。', '穿过那条刚好 15 分钟的林荫小路，身后的红砖楼逐渐消失在晨雾里。', '你回到了喧嚣、沉重却真实的现实世界。只是手机通讯录里，多了一个无法删除的号码：0571 8800 3366。', '林默摊开掌心，陈念从门缝塞出的工号卡还在：N-0433。背面的红字写着：去招聘内网，让我接着查。']
     },
     C: {
       title: '结局 C · 1971 的手术刀',
-      copy: '新任特护将前任的五页日志与原始病历拼合。陈小雨没有调离，0333 的历史滞留档仍在院内。',
-      lines: ['1998 年的新主楼立在旧址北侧。通往 1971 档案室的地下走廊，从未被真正封死。', '工牌编号 007 的外科医生，至今仍在重复那场未能完成的记忆剥离手术。', '陈小雨是上一任 B 区夜班特护。所谓外地进修，只是把她的姓名从排班表转入 0333 的借口。', '作为接替空缺的新任特护，你留下了原始病历。她的历史滞留记录与今晚的试住访客记录，终于被分别标明。']
+      copy: '陈念保存了周明远的供体匹配账本：1,204 位记忆标本、0333 的空白大脑供体，以及姐姐陈小雨的真实去向。',
+      lines: ['1971 年，原省立第三外科疗养所的主刀医师周明远，以草本安神合剂和神经阻断术切除痛苦记忆。工牌注销，生意从未停下。', '所谓累计康复出院 1,204 人，实为 1,204 位被洗成白纸、永远滞留在昨天的记忆标本。0333 从不在平面图内，因为它是空白大脑供体准备室。', '免费试住吸引年轻、独居、失眠的人。VIP 购买身份与记忆移植所需的供体，每晚 04:33 的脑波记录就是验货单。院方护士诱导反锁，是在筛查清醒戒备。', '陈念把自己伪造的简历放到姐姐的五页日志旁：陈小雨没有外地进修，她已被洗去记忆留在院内。林默和 @林间听风的供体记录，也有了真实姓名。', 'N-0433 签下第一份真实交接。原始病历、药房单与匹配账本已另行留存；陈念带着姐姐的床位记录走向病区，停止让失踪者只剩一个房号。']
     },
     H: {
       title: '坏结局 · 交班完成',
-      copy: '新任特护的名字从值班表消失。院方又挂出了 B 区急聘 1 名的告示。',
-      lines: ['值班手电筒落在 B 区走廊。白大褂俯下身，工牌上刻着 1971 - 007。', '王护士接过查房名单：交班完成，请喝下安神饮。', '你终于明白，陈小雨从未调往外地分院。今晚，轮到接替她的人失去记忆。', '0333 历史滞留档新增一行。招聘页面重新亮起：B 区夜间特护专员，急聘 1 名。']
+      copy: '陈念的名字从值班表消失。她与姐姐一样被抹去记忆；招聘页再次挂出 B 区急聘 1 名。',
+      lines: ['陈念的值班手电筒落在走廊。年迈的周明远俯下身，1971 - 007 的注销工牌碰到床沿。', '王护士接过名单：N-0433，交班完成，请喝下安神饮。', '陈念终于找到了姐姐，却已记不起陈小雨这个名字。她们的痛苦记忆被一同剥离，留在院方的标本记录里。', '0333 历史滞留档新增一行。招聘页面重新亮起：B 区夜间特护专员，急聘 1 名。']
     }
   });
 
@@ -78,7 +78,7 @@
     'letter-041': '我的批注：把鞋印记在自己的本子上。先确认夜里到底谁在查房。',
     'letter-088': '我的批注：可以伪造签名，也可以让签名的人忘记。两种可能都要留意。',
     'letter-119': '我的批注：安神不等于康复。把杯子和晚上八点半这个时间记住。',
-    'letter-207': '我的批注：陈护士的去向与 1971 年有关，继续核对交接日志。',
+    'letter-207': '我的批注：陈念是陈小雨的亲妹妹。去聊天室找匿名访客 03，再核对姐姐的交接日志。',
     'letter-333': '我的批注：别反锁。这句话不是客套的院内规定。',
     'night-contract': '我的批注：三条须知留在手边。独自值守、不对视、不反锁，缺一不可。',
     'monitor-record': '我的批注：排班表、房间人数和工牌互相矛盾。监控中的人不该在这里。',
@@ -925,12 +925,10 @@
       if (nutrition && this.page === 'care') nutrition.open = true;
       nutrition?.addEventListener('click', (event) => { if (event.target.closest?.('[data-collect-nutrition]')) this.collect('nutrition-record', true, event.target.closest('[data-collect-nutrition]')); });
       document.querySelectorAll('[data-apply]').forEach((button) => button.addEventListener('click', () => {
-        this.applicationJob = 'other'; this.show('#application-enroll', false);
+        this.applicationJob = 'other';
         this.text('#application-title', `${button.dataset.job} · 申请回执`);
         this.openDialog('#application-dialog');
       }));
-      this.$('#enroll-nurse')?.addEventListener('click', () => { this.applicationJob = 'nurse'; this.show('#application-enroll'); this.text('#application-title', 'B 区夜班特护 · 接替陈小雨空缺'); this.openDialog('#application-dialog'); });
-      this.$('#application-enroll')?.addEventListener('click', () => this.enrollNurse());
       this.$('#application-close')?.addEventListener('click', () => this.$('#application-dialog').close());
       document.querySelectorAll('[data-review-contract]').forEach((link) => link.addEventListener('click', (event) => {
         event.preventDefault();
@@ -2134,7 +2132,7 @@
       choices.replaceChildren();
       const nurse = this.canWork();
       this.text('#desk-greeting', nurse ? '王护士 · 新任特护交接通讯' : '王护士 · 0333 试住访客通讯');
-      this.text('#desk-answer', nurse ? '今晚是你接替陈小雨空缺的第一个夜班。先熟悉病区，再核对监控；日志原件在 B 区值班室抽屉。' : '你将在 B 区 0333 室短期试住。夜间请留在房间，04:33 门外有巡视，听清脚步后再行动。');
+      this.text('#desk-answer', nurse ? '陈念，今晚是你接替陈小雨空缺的第一个夜班。日志原件在值班室抽屉。别让院方发现你就是她的妹妹。' : '你将在 B 区 0333 室短期试住。夜间请留在房间，04:33 门外有巡视，听清脚步后再行动。');
       const link = (label, path) => {
         const anchor = document.createElement('a'); anchor.textContent = label;
         anchor.href = this.href(this.rolePath(path)); anchor.target = '_blank'; anchor.rel = 'noopener'; choices.append(anchor);
@@ -2370,10 +2368,10 @@
         this.show('#night-entry', false); this.show('#observation', false); this.show('#descent', false);
         this.show('#journal-drawer', false); this.show('#journal-desk', false);
         this.show('#patient-entry', !this.state.ending && !this.patientRoom);
-        this.text('#patient-access-status', this.requestedRole === 'nurse' && !this.save.data.enrolled ? '员工权限未登记。请由顶部切换入口前往临床招聘；当前按试住访客进入 0333 室。' : '你已被安排在 B 区 0333 室内。04:33 门外有人巡视，安全时检查物品，红灯时按住屏息并保持静止。');
+        this.text('#patient-access-status', this.requestedRole === 'nurse' && !this.save.data.enrolled ? '尚未核验交接凭据。留意 0333 门缝，或显影 LETTER 207 后回聊天室；当前仍是林默视角。' : '你已被安排在 B 区 0333 室内。04:33 门外有人巡视，安全时检查物品，红灯时按住屏息并保持静止。');
         this.text('#patient-begin', this.save.data.patientRun.survived ? '恢复 0333 记录 · 推门离开' : this.patientRoom?.paused ? '继续 0333 室内躲避' : '进入 0333 室 · 开始试住夜间');
         this.text('#page-title', '0333 室 · 访客试住夜间');
-        this.text('.page-heading .page-lede', '你被安排在 B 区 0333 室内。凌晨 04:33，门外的皮鞋声越来越近。');
+        this.text('.page-heading .page-lede', '林默为寻找赴梅麓免费试住后失联的 @林间听风，住进好友留下的 0333 号房。凌晨 04:33，门外的皮鞋声越来越近。');
         this.text('.page-heading .kicker', 'PATIENT VIEW / ROOM 0333 / 04:33');
         return;
       }
@@ -2390,7 +2388,7 @@
       this.text('#night-access-status', tutorial ? '你是顶替陈小雨空缺的新任特护。今晚 02:00 先熟悉走廊，04:33 再核对监控并正式巡房。' : '04:29 员工监控已接通。核对 CAM 01–04；最后一路必须在 2.5 秒内回避视线。前任日志保存在值班室抽屉。');
       this.text('#night-begin', tutorial ? '02:00 岗前熟悉 · 开始首次值守' : '恢复 04:33 手电筒巡房');
       this.text('#page-title', '新任夜班特护 · 第一个夜班');
-      this.text('.page-heading .page-lede', '接替陈小雨空缺的第一夜：交接、核对四路监控、持手电筒执行 B 区巡房。');
+      this.text('.page-heading .page-lede', '陈念为寻找姐姐陈小雨，伪造简历接替了她空出的 B 区夜班岗。这是 N-0433 的第一个夜班：核验监控、查阅姐姐日志，追查 0333 供体记录。');
     }
 
     async toggleSharedAudio() {
@@ -2442,6 +2440,24 @@
     }
 
     resetVisit() {
+      if (this.page === 'chat') {
+        const clearAll = this.resetAll === true;
+        const persisted = this.save.newVisit(clearAll);
+        if (clearAll) {
+          try { window.sessionStorage.removeItem('meilu_chat_briefed'); } catch { /* The current chat can still restart. */ }
+        }
+        this.resetAll = false;
+        this.role = 'patient';
+        this.requestedRole = null;
+        this.state = new GameState(this.save, 'patient');
+        this.sharedVisitId = this.save.visitId;
+        this.clearClueFlights();
+        this.$('#reset-dialog')?.close();
+        this.renderPerspective(); this.renderMeta(); this.renderDesk();
+        window.dispatchEvent(new Event('meilu:reset'));
+        this.notice(persisted ? '全部游戏记录已清空，已回到聊天室第 1 轮。' : '当前页面已重新开始。本机存储不可用，其他页面的记录可能未能清除。');
+        return;
+      }
       this.stopNightActivity();
       this.clearClueFlights();
       this.cancelCinema();

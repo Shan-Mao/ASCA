@@ -283,7 +283,7 @@ test('chat declares its page role and ordered shared scripts without the hospita
   assert.match(html, /@林间听风/);
   assert.match(html, /<noscript>/);
   assert.match(html, /<body data-page="chat">/);
-  assert.deepEqual([...html.matchAll(/<script src="\.\/([^"]+)" defer><\/script>/g)].map((match) => match[1]), [
+  assert.deepEqual([...html.matchAll(/<script src="\.\/([^"]+)" defer><\/script>/g)].map((match) => match[1].split('?')[0]), [
     'shared-ui.js', 'role-state.js', 'shared-state.js', 'role-controller.js', 'ambience.js', 'game-core.js', 'app.js', 'chat.js'
   ]);
   assert.doesNotMatch(html, /id="chat-visitor-status"/);
@@ -339,6 +339,8 @@ test('the rendered fourth-round website card opens a new tab with noopener and k
   const sandbox = { module: { exports: {} }, setTimeout: timers.setTimer, clearTimeout: timers.clearTimer, setInterval, clearInterval };
   vm.runInNewContext(fs.readFileSync(path.join(scene, 'chat.js'), 'utf8'), sandbox);
   const chat = sandbox.module.exports.initChat(doc, host);
+  assert.match(elements.get('date-label').textContent, /· 今夜 23:54$/);
+  assert.equal(elements.get('messages').children[0].children[1].children[0].children[1].textContent, '23:54');
   for (let round = 0; round < 3; round += 1) {
     chat.conversation.choose(round === 0 ? 'A' : 'continue', round);
     timers.tick(1500);

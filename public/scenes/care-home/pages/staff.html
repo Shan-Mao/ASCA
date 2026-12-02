@@ -35,12 +35,12 @@
       <div class="oa-login-body">
         <p class="oa-eyebrow">MEILU CARE · INTERNAL NETWORK</p>
         <h1 id="oa-login-title">医护值班档案登录</h1>
-        <p class="oa-login-lede">请输入 3 位或 4 位特护工号访问值班档案（提示：查阅 1971 旧址档案或聊天室呼救信息）</p>
+        <p class="oa-login-lede">完成招聘栏交接核验后，可用 N-0433 登录；也可使用已破译的 3 位或 4 位旧工号访问值班档案。</p>
         <form id="oa-login-form" autocomplete="off" novalidate>
-          <label for="oa-code">特护工号 / ACCESS CODE</label>
-          <div class="oa-input-wrap"><span aria-hidden="true">ID</span><input id="oa-code" name="code" type="password" inputmode="numeric" pattern="(?:007|1971|0333)" minlength="3" maxlength="4" placeholder="输入 3 位或 4 位工号" aria-describedby="oa-login-help oa-login-error" autocomplete="off" required><button type="button" class="oa-reveal-code" data-reveal-code aria-label="显示工号" aria-pressed="false">显示</button></div>
+          <label for="oa-code">交接通行码 / 旧工号 ACCESS CODE</label>
+          <div class="oa-input-wrap"><span aria-hidden="true">ID</span><input id="oa-code" name="code" type="password" inputmode="text" pattern="(?:007|1971|0333|[Nn]-0433)" minlength="3" maxlength="6" placeholder="N-0433 或已破译的旧工号" aria-describedby="oa-login-help oa-login-error" autocomplete="off" required><button type="button" class="oa-reveal-code" data-reveal-code aria-label="显示工号" aria-pressed="false">显示</button></div>
           <div class="oa-login-hint-row"><span id="oa-login-help">授权员工及当前特护人员使用</span><span class="oa-lock-indicator"><i aria-hidden="true"></i> 本地验证</span></div>
-          <p id="oa-login-error" class="oa-login-error" role="alert" hidden>工号无法验证。请核对已破译的内部档案线索。</p>
+          <p id="oa-login-error" class="oa-login-error" role="alert" hidden>工号或通行码无法验证。请核对已破译的内部档案线索或交接凭据。</p>
           <button class="oa-login-submit" type="submit">验证并进入内部终端 <span aria-hidden="true">→</span></button>
         </form>
         <button class="oa-autofill" type="button" data-auto-fill hidden>自动填入已破译工号</button>
@@ -49,14 +49,14 @@
     </section>
 
     <section class="oa-terminal" id="oa-terminal" aria-labelledby="oa-terminal-title" hidden>
-      <div class="oa-welcome-bar"><div><span class="oa-live-dot" aria-hidden="true"></span><strong>身份验证通过</strong><span>·　当前访问档案：0333 号临时特护</span></div><button type="button" class="oa-logout" data-clear-internal-session>退出并清除此会话登录</button></div>
+      <div class="oa-welcome-bar"><div><span class="oa-live-dot" aria-hidden="true"></span><strong>身份验证通过</strong><span>·　当前访问档案：N-0433 · 陈念</span></div><button type="button" class="oa-logout" data-clear-internal-session>退出并清除此会话登录</button></div>
       <div class="oa-terminal-heading"><div><p class="oa-eyebrow">STAFF PORTAL　/　SHIFT HANDOVER</p><h1 id="oa-terminal-title">内部值班档案</h1><p>排班与药房资料按本机实时日期同步。异常记录仅供值班交接核对。</p></div><div class="oa-system-clock"><span>本机系统时间</span><time data-live-datetime datetime="">正在同步…</time><small>LOCAL WORKSTATION　·　自动刷新</small></div></div>
 
       <section class="oa-module oa-roster" id="roster" aria-labelledby="roster-title">
         <header class="oa-module-head"><span class="oa-module-icon" aria-hidden="true">▦</span><div><p>SHIFT PLANNING　/　自动同步</p><h2 id="roster-title">《B 区夜班电子排班表（自动同步系统实时日期）》</h2></div><span class="oa-module-code">ML-B / ROSTER</span></header>
         <div class="oa-module-body">
           <div class="oa-roster-meta"><div><span>排班日期</span><strong data-live-date>正在同步…</strong></div><div><span>当前班次</span><strong>夜班　20:00 — 06:00</strong></div><div><span>记录状态</span><strong class="oa-status-ok"><i aria-hidden="true"></i> 已同步</strong></div></div>
-          <div class="oa-schedule-table-wrap"><table class="oa-table"><caption class="visually-hidden">B 区夜班排班及异常打卡记录</caption><thead><tr><th scope="col">时段 / 打卡时间</th><th scope="col">值班人员 / 工号</th><th scope="col">状态</th><th scope="col">值班地点</th></tr></thead><tbody><tr><td>20:00 — 06:00</td><td><strong>0333 号临时特护</strong><small>即当前访客</small></td><td><span class="oa-status-ok">当班</span></td><td>B 区夜间病区</td></tr><tr class="oa-anomaly"><td><time datetime="04:33">[04:33:00]</time></td><td><strong>打卡人：工号 007</strong><small>已注销 · 1971-09-14</small></td><td><span class="oa-status-alert">异常打卡</span></td><td>B 区 0333 室门外</td></tr></tbody></table></div>
+          <div class="oa-schedule-table-wrap"><table class="oa-table"><caption class="visually-hidden">B 区夜班排班及异常打卡记录</caption><thead><tr><th scope="col">时段 / 打卡时间</th><th scope="col">值班人员 / 工号</th><th scope="col">状态</th><th scope="col">值班地点</th></tr></thead><tbody><tr><td>20:00 — 06:00</td><td><strong>N-0433 · 陈念</strong><small>首个夜班 · 接替陈小雨空缺</small></td><td><span class="oa-status-ok">当班</span></td><td>B 区夜间病区</td></tr><tr class="oa-anomaly"><td><time datetime="04:33">[04:33:00]</time></td><td><strong>打卡人：工号 007</strong><small>已注销 · 1971-09-14</small></td><td><span class="oa-status-alert">异常打卡</span></td><td>B 区 0333 室门外</td></tr></tbody></table></div>
           <div class="oa-record-note"><span aria-hidden="true">!</span><p>系统提示：该人员工号状态为已注销，排班系统仍保留本次门禁打卡记录。</p></div>
           <button class="oa-file-evidence" type="button" data-evidence="staff-roster"><span aria-hidden="true">▤</span>将排班表与异常打卡记录抄入随身手账</button>
         </div>
@@ -65,14 +65,14 @@
       <section class="oa-module oa-pharmacy" id="pharmacy" aria-labelledby="pharmacy-title">
         <header class="oa-module-head"><span class="oa-module-icon" aria-hidden="true">＋</span><div><p>PHARMACY　/　NIGHT ISSUE REGISTER</p><h2 id="pharmacy-title">《中心药房夜间领用明细单》</h2></div><span class="oa-module-code">ML-PH / ISSUE</span></header>
         <div class="oa-module-body">
-          <div class="oa-pharmacy-slip"><div class="oa-slip-top"><span>中心药房　夜间领用记录</span><span>档案号：PH-2033-20</span></div><dl><div><dt>领用时间</dt><dd>每晚 20:00</dd></div><div><dt>领用项目</dt><dd>“草本安神合剂原液（规格：高浓度东莨菪碱/记忆阻断复合制剂）—— 配送范围：全院长者及 B 区新入住访客”</dd></div><div><dt>配送状态</dt><dd><span class="oa-status-ok">全院统一配送</span></dd></div><div><dt>交接备注</dt><dd>夜间护理组签收；留存空杯与当班领用记录。</dd></div></dl><div class="oa-slip-stamp" aria-hidden="true">药房<br>留档</div></div>
+          <div class="oa-pharmacy-slip"><div class="oa-slip-top"><span>中心药房　夜间领用记录</span><span>档案号：PH-2033-20</span></div><dl><div><dt>领用时间</dt><dd>每晚 20:00</dd></div><div><dt>领用项目</dt><dd>“草本安神合剂原液（规格：高浓度东莨菪碱/记忆阻断复合制剂）—— 配送范围：全院长者及 B 区新入住访客”</dd></div><div><dt>配送状态</dt><dd><span class="oa-status-ok">全院统一配送</span></dd></div><div><dt>交接备注</dt><dd>20:30 配送，04:33 药效峰值；配合神经阻断术剥离痛苦记忆，供体准备室按脑波验收。</dd></div></dl><div class="oa-slip-stamp" aria-hidden="true">药房<br>留档</div></div>
           <button class="oa-file-evidence" type="button" data-evidence="staff-pharmacy"><span aria-hidden="true">▤</span>将中心药房领用明细抄入随身手账</button>
         </div>
       </section>
 
       <section class="oa-module oa-draft" id="draft" aria-labelledby="draft-title">
         <header class="oa-module-head"><span class="oa-module-icon" aria-hidden="true">✉</span><div><p>UNSENT / ENCRYPTED MEMO</p><h2 id="draft-title">《王护士未发送草稿箱（加密备忘）》</h2></div><span class="oa-module-code oa-code-warning">未发送　·　草稿</span></header>
-        <div class="oa-module-body"><div class="oa-draft-toolbar"><span><i aria-hidden="true"></i> 收件人：内部值班组</span><span>保存状态：本地残留草稿</span><span>创建时间：04:33</span></div><blockquote class="oa-draft-copy">“第 1,205 号访客已经接入官网了。只要他在首页或任何页面点击‘预约参观’，0333 号房的床位就会自动锁定；如果他没签字又发现了陈小雨留下的日记，通知 B 区今晚把南侧花园门提前落锁……”</blockquote><p class="oa-draft-disclaimer">草稿未发送。请勿将此内容转发至院外通讯录。</p><button class="oa-file-evidence oa-file-evidence-warning" type="button" data-evidence="staff-draft"><span aria-hidden="true">▤</span>将王护士的未发送草稿抄入随身手账</button></div>
+        <div class="oa-module-body"><div class="oa-draft-toolbar"><span><i aria-hidden="true"></i> 收件人：内部值班组</span><span>保存状态：本地残留草稿</span><span>创建时间：04:33</span></div><blockquote class="oa-draft-copy">“第 1,205 号访客林默已经接入官网了。只要他在首页或任何页面提交‘预约参观’表单，0333 号房的床位就会自动锁定；如果他没签字又发现了陈小雨留下的日记，通知 B 区今晚把南侧花园门提前落锁……免费试住引入的年轻独居失眠者，按 VIP 身份与记忆移植供体标准核验。睡前诱导反锁，反锁表示仍有清醒戒备，会损坏空白大脑容器。007 周明远在 04:33 复查脑波。”</blockquote><p class="oa-draft-disclaimer">草稿未发送。请勿将此内容转发至院外通讯录。</p><button class="oa-file-evidence oa-file-evidence-warning" type="button" data-evidence="staff-draft"><span aria-hidden="true">▤</span>将王护士的未发送草稿抄入随身手账</button></div>
       </section>
 
       <div class="oa-terminal-footer"><span>MEILU-OA v2.4　·　B 区夜班内部工作台</span><span>身份验证仅在本机当前会话有效</span></div>

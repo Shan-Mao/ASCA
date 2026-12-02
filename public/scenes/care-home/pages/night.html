@@ -10,14 +10,14 @@
   <link rel="preload" href="../media/building.jpg" as="image">
   <link rel="preload" href="../assets/new/clue-letter.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="../assets/new/clue-parchment.jpg" as="image" type="image/jpeg">
-  <link rel="stylesheet" href="../styles.css?v=20261129-mpa">
-  <script src="../shared-ui.js?v=20261129-mpa" defer></script>
-  <script src="../role-state.js?v=20261129-mpa" defer></script>
-  <script src="../shared-state.js?v=20261129-mpa" defer></script>
-  <script src="../role-controller.js?v=20261129-mpa" defer></script>
-  <script src="../ambience.js?v=20261129-mpa" defer></script>
-  <script src="../game-core.js?v=20261129-mpa" defer></script>
-  <script src="../app.js?v=20261129-mpa" defer></script>
+  <link rel="stylesheet" href="../styles.css?v=20261130-relay">
+  <script src="../shared-ui.js?v=20261130-relay" defer></script>
+  <script src="../role-state.js?v=20261130-relay" defer></script>
+  <script src="../shared-state.js?v=20261130-relay" defer></script>
+  <script src="../role-controller.js?v=20261130-relay" defer></script>
+  <script src="../ambience.js?v=20261130-relay" defer></script>
+  <script src="../game-core.js?v=20261130-relay" defer></script>
+  <script src="../app.js?v=20261130-relay" defer></script>
 </head>
 <body data-page="night" data-stage="0" data-game="20261128" data-night="true">
   <a class="skip-link" href="#main">跳至正文</a>
@@ -42,7 +42,7 @@
 
     <section class="night-entry section-width" id="night-entry" aria-labelledby="night-entry-title"><p class="kicker">STAFF ACCESS / 02:00 HANDOVER</p><h2 id="night-entry-title">先完成上岗第一夜交接，再进入 B 区走廊。</h2><p>本页用于上岗第一夜 02:00 交接、岗前熟悉与 04:33 正式巡房。员工视角从交接开始；患者视角可直接从房内记录开始，不需要额外剧情先决条件。</p><p id="night-access-status" role="status" aria-live="polite">正在核验职工交接记录与夜间访问权限。</p><div class="night-entry-actions"><button class="btn btn-leaf" id="night-begin" type="button" disabled>开始 / 恢复上岗第一夜</button><a class="quiet-link" id="night-return" href="letters.html" hidden target="_blank" rel="noopener">返回家属来信，继续查阅<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div></section>
 
-    <section class="night-entry patient-entry section-width" id="patient-entry" aria-labelledby="patient-entry-title" data-patient-only hidden><p class="kicker">PATIENT VIEW / ROOM 0333</p><h2 id="patient-entry-title">从房内视角开始，先听见门外的脚步。</h2><p>患者记录不需要额外剧情先决条件。你可以直接开始或恢复这一间房里的夜间记录，房内没有走廊监控与职工工具。</p><p id="patient-access-status" role="status" aria-live="polite">患者入口已准备好，可直接开始房内记录。</p><div class="night-entry-actions"><button class="btn btn-leaf" id="patient-begin" type="button">开始 / 恢复患者记录</button></div></section>
+    <section class="night-entry patient-entry section-width" id="patient-entry" aria-labelledby="patient-entry-title" data-patient-only hidden><p class="kicker">PATIENT VIEW / ROOM 0333</p><h2 id="patient-entry-title">从房内视角开始，先听见门外的脚步。</h2><p>你叫林默。好友 @林间听风赴梅麓免费试住后失联，只留下聊天室中的官网链接。你循着链接来到这里，住进好友留下的 0333 号房。门外的巡视者即将经过，请在红灯时按住屏息、保持静止。</p><p id="patient-access-status" role="status" aria-live="polite">患者入口已准备好，可直接开始房内记录。</p><div class="night-entry-actions"><button class="btn btn-leaf" id="patient-begin" type="button">开始 / 恢复患者记录</button></div></section>
 
     <section class="patient-room" id="patient-room" aria-labelledby="patient-room-title" data-patient-only data-phase="safe" hidden tabindex="-1">
       <div class="patient-room-stage">
@@ -53,22 +53,28 @@
         <div class="patient-breath-wrap"><div id="patient-breath" role="progressbar" aria-label="剩余屏息气量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span id="patient-breath-fill"></span></div><span id="patient-breath-value">100%</span></div><p id="patient-patrol-progress" role="status">已避过 0/3 次巡视</p>
         <div class="patient-room-controls"><button id="patient-hold" type="button">按住屏息</button><button id="patient-pause" type="button">暂停记录</button><button id="patient-resume" type="button" hidden>继续记录</button><button id="patient-exit-room" type="button" hidden>脚步远去，推门往南侧玫瑰藤架</button></div>
         <p id="patient-evidence-status" role="status" aria-live="polite">房内证据：尚未拾取。</p>
+        <aside id="patient-handoff" class="relay-pass" hidden aria-labelledby="patient-handoff-title">
+          <p class="relay-overline">04:33 / 推车经过 0333 门外</p><h3 id="patient-handoff-title">门缝里滑进一张折叠的夜班通行卡。</h3>
+          <p>你屏住呼吸。新任特护借整理推车的动作，将卡片推过门缝。卡面：<strong>B 区夜班值班通行卡 · 工号 N-0433</strong>。</p>
+          <p class="relay-red">背面红字：“林默，我叫陈念。LETTER 207 是我写的，陈小雨是我姐姐。她没有调走，已经不认得我了。我用假简历接了她的岗，今晚第一夜。别喝药，别让人替你锁门。拿着我的卡，把 0333 的事交给我接着查。”</p>
+          <button id="patient-relay" type="button" data-relay-nurse>等脚步走远，循通行卡接入陈念的值班室 →</button>
+        </aside>
       </div>
     </section>
 
 <div class="section-width nurse-tools" data-nurse-only><button id="journal-drawer" class="btn" type="button">打开 B 区值班室抽屉 · 前任交接日志</button><p id="nurse-patient-record" role="status">0333 室：临时试住访客 · 状态待同步。陈小雨另列历史滞留档。</p></div>
-<section class="journal-console" id="journal-desk" hidden aria-labelledby="journal-title"><p class="kicker">PRIVATE NURSING NOTES · 0333</p><h3 id="journal-title">陈护士交接日志（残页 1—5）</h3><p class="journal-intro">前任夜班护工陈小雨留下的五页历史日志。她不是当前玩家；原件保存在 B 区值班室抽屉，仅向已入职的新任夜班特护移交。</p><article class="journal-reader" aria-live="polite"><div id="journal-copy"><p>先翻开日志第一页。</p></div><p id="journal-page">未解锁 · 共 5 页</p><p id="journal-locked" role="status">该份交接原件仅供已入职的夜班特护查阅。请先完成临床招聘登记并切换职工视角。</p><button class="quiet-link journal-record" type="button" data-journal-record>将当前日志页抄入手账<svg aria-hidden="true"><use href="#i-notebook"/></svg></button><div class="journal-controls"><button id="journal-prev" type="button" disabled>上一页</button><button id="journal-next" type="button">下一页</button></div></article>
+<section class="journal-console" id="journal-desk" hidden aria-labelledby="journal-title"><p class="kicker">PRIVATE NURSING NOTES · 0333</p><h3 id="journal-title">陈护士交接日志（残页 1—5）</h3><p class="journal-intro">前任夜班护工陈小雨留下的五页历史日志。她已经失忆滞留院内；你是她的亲妹妹陈念，用伪造的简历接替这个岗位。原件保存在 B 区值班室抽屉，由 N-0433 核验。</p><article class="journal-reader" aria-live="polite"><div id="journal-copy"><p>先翻开日志第一页。</p></div><p id="journal-page">未解锁 · 共 5 页</p><p id="journal-locked" role="status">该份交接原件仅供已入职的夜班特护查阅。请凭交接通行卡，或在招聘栏核验陈念提供的通行码。</p><button class="quiet-link journal-record" type="button" data-journal-record>将当前日志页抄入手账<svg aria-hidden="true"><use href="#i-notebook"/></svg></button><div class="journal-controls"><button id="journal-prev" type="button" disabled>上一页</button><button id="journal-next" type="button">下一页</button></div></article>
         <template id="journal-library">
           <article data-journal-page="1"><h4>第 1 页（入职第 1 夜）</h4>
 <p>“B 区比主楼冷很多，温度计明明显示 22°C，呼气却有白雾。今夜一切正常，就是三号房明明写着空置，床单中间却凹下去一块，像躺着一个瘦小的老人。”</p></article>
           <article data-journal-page="2"><h4>第 2 页（入职第 3 夜）</h4>
-<p>“我发现老人们每天早上都在重复昨天一模一样的对话！张大爷连续三天问我今天是不是五月十二号。我偷偷倒掉了今晚发给我的那杯安神饮，半夜头疼得厉害，但脑子突然清醒了。”</p></article>
+<p>“我发现老人们每天早上都在重复昨天一模一样的对话！张大爷连续三天问我今天是不是五月十二号。我偷偷倒掉了今晚发给我的那杯安神饮，半夜头疼得厉害，但脑子突然清醒了。药房原液单写的根本不是草药，是高浓度神经抑制剂；旧病历还记着配套的神经阻断术，切掉的是痛苦记忆锚点。”</p></article>
           <article data-journal-page="3"><h4>第 3 页（入职第 5 夜）</h4>
-<p>“凌晨 04:31，我在监控里看见三号房床上有两个凹陷！04:32，一个穿旧款白大褂的男人站在三号房门口，他胸口的工牌反光，上面刻着 1971 - 007！排班表上今晚明明只有我一个人！”</p></article>
+<p>“凌晨 04:31，我在监控里看见三号房床上有两个凹陷！04:32，一个穿旧款白大褂的男人站在三号房门口，他胸口的工牌反光，上面刻着 1971 - 007！排班表上今晚明明只有我一个人！旧档案里的名字叫周明远，1971 年的 007 主刀医师。现在的他已经很老，却仍每晚在 04:33 药效峰值检查供体脑波。”</p></article>
           <article data-journal-page="4"><h4>第 4 页（入职第 6 夜）</h4>
-<p>“我害怕极了，昨晚回值班室把门反锁了三道。可今天早上醒来，门是敞开的，我床边的地板上多了一双湿漉漉的男式皮鞋印，一直延伸到床头……王护士接班时对我笑得很奇怪，她说我也该喝杯安神饮了。”</p></article>
+<p>“我害怕极了，昨晚回值班室把门反锁了三道。可今天早上醒来，门是敞开的，我床边的地板上多了一双湿漉漉的男式皮鞋印，一直延伸到床头……王护士接班时对我笑得很奇怪，她说我也该喝杯安神饮了。她们睡前主动诱导试住者反锁，不是为了安全；反锁说明供体还清醒戒备，会破坏他们要的空白容器。”</p></article>
           <article data-journal-page="5"><h4>第 5 页（最后一页 · 字迹潦草）</h4>
-<p>“他们把我调去了 0333 号房。原来这里根本没有 1,204 位出院的长者——1,204 是住进这里再也没出去过的人数！后来看到这本日记的人，千万别点网页上的‘预约参观’，天亮前别锁门，顺着南侧玫瑰园跑！”</p></article>
+<p>“他们把我调去了 0333 号房。原来这里根本没有 1,204 位出院的长者——1,204 是住进这里再也没出去过的人数！后来看到这本日记的人，千万别点网页上的‘预约参观’，天亮前别锁门，顺着南侧玫瑰园跑！0333 不在平面图上，它叫空白大脑供体准备室。那些免费试住的年轻独居失眠者，被拿去给 VIP 做身份与记忆移植；1,204 位被洗成白纸的住客，永远滞留在昨天。陈念，如果你读到这里，记得姐姐原本叫什么。”</p></article>
         </template>
       </section>
 <section class="observation" id="observation" aria-labelledby="observation-title" data-chapter="4" hidden><div class="section-width">
@@ -83,7 +89,7 @@
       <div id="camera-view" class="camera-view" hidden><div class="camera-view-head"><h3 id="camera-title">CAM 01 / 一楼走廊</h3><button id="camera-close" type="button">关闭监控画面</button></div><div id="camera-qte" hidden role="alert">立刻切换摄像头或关闭画面 · <strong id="qte-countdown" aria-live="off">2.5</strong> 秒</div><img id="camera-image" src="../media/theatre.jpg" alt=""><p id="camera-description">监控画面载入中。</p></div>
       <p id="camera-status" role="status">已检查 0/4 路监控</p>
       <button id="start-round" class="btn" type="button" disabled>持值班手电筒进入 B 区走廊查房</button>
-      <div class="obs-log" aria-label="院区监控记录"><div class="obs-log-head"><span>CAMPUS LOG / 04:33</span><span>值班：王护士</span></div><p><time>04:29</time>一楼走廊无人。门灯正常。</p><p><time>04:31</time>三号房床上有两处凹陷。登记入住人数：0。</p><p><time>04:32</time>三号房门前出现一名穿白大褂的人。今晚排班表上没有这个人。</p><p class="alert"><time>04:33</time>该员工的工牌在 1971 年已注销。</p><p class="alert"><time>04:33</time>他正看向镜头。请不要与他对视。</p></div>
+      <div class="obs-log" aria-label="院区监控记录"><div class="obs-log-head"><span>CAMPUS LOG / 04:33</span><span>值班：陈念 / N-0433</span></div><p><time>04:29</time>一楼走廊无人。门灯正常。</p><p><time>04:31</time>三号房床上有两处凹陷。登记入住人数：0。</p><p><time>04:32</time>三号房门前出现一名穿白大褂的人。今晚排班表上没有这个人。</p><p class="alert"><time>04:33</time>该员工的工牌在 1971 年已注销。</p><p class="alert"><time>04:33</time>他正看向镜头。请不要与他对视。</p></div>
       <p class="obs-close">他已经站在那里很久了。<strong>现在，他正向你的房间走来。</strong><span>请保持安静，不要开门。</span></p>
     </div></section>
 
@@ -127,6 +133,7 @@
         <article class="ending-choice ending-choice-b"><span class="ending-choice-label">B · 离院</span><button id="ending-b" type="button" class="is-locked" aria-disabled="true" title="条件尚未满足" aria-describedby="ending-b-note">不锁门，趁夜色穿过南侧玫瑰园跑向林荫道</button><p id="ending-b-note">[条件未满足：你已被登记在册，或尚未知晓夜间门锁的秘密]</p></article>
         <article class="ending-choice ending-choice-c"><span class="ending-choice-label">C · 手术刀档案</span><button id="archive-trigger" type="button" class="is-locked" aria-disabled="true" title="档案尚未解密" aria-describedby="ending-c-note"><svg aria-hidden="true"><use href="#i-scalpel"/></svg>查看工牌背后的 1971 年原始档案</button><p id="ending-c-note">[档案已加密：尚有未查明的院史或来信线索]</p></article>
       </div>
+      <section id="ending-relay" class="relay-scene" hidden aria-labelledby="ending-relay-title"><p class="relay-overline">B WING / N-0433 / 夜班尚未结束</p><div class="relay-static" aria-hidden="true"></div><h3 id="ending-relay-title">B 区值班室 · 陈念</h3><p data-relay-copy></p><button class="btn btn-leaf" type="button" data-relay-nurse>接续陈念的夜班调查 →</button></section>
       <p id="ending-unlocks">已解锁结局 0/4</p>
       <button id="new-visit" type="button">清除访客缓存（重置本局）</button>
       <button class="return" type="button" data-exit>安全离开体验<svg><use href="#i-up-right"/></svg></button>
@@ -141,6 +148,7 @@
         <section id="cinema-card" class="cinema-card" hidden aria-labelledby="cinema-result-title">
           <p class="cinema-card-overline">0333 · FINAL ENTRY</p><h3 id="cinema-result-title">结局已归档</h3><p id="cinema-result-copy"></p><p id="cinema-unlocks" class="cinema-unlocks">已解锁结局</p>
           <div class="ending-badges" role="group" aria-label="已解锁结局图鉴"><span data-ending-badge="A" aria-label="尚未解锁结局 A">A</span><span data-ending-badge="B" aria-label="尚未解锁结局 B">B</span><span data-ending-badge="C" aria-label="尚未解锁结局 C">C</span><span data-ending-badge="H" aria-label="尚未解锁结局：交班完成">H</span></div>
+          <section id="cinema-relay" class="relay-scene" hidden aria-labelledby="cinema-relay-title"><p class="relay-overline">B WING / N-0433 / 夜班尚未结束</p><div class="relay-static" aria-hidden="true"></div><h3 id="cinema-relay-title">B 区值班室 · 陈念</h3><p data-relay-copy></p><button class="btn btn-leaf" type="button" data-relay-nurse>接续陈念的夜班调查 →</button></section>
           <div class="cinema-card-actions"><button id="cinema-return" type="button">返回院区，查看归档</button><button id="cinema-archive" type="button" hidden>翻阅 1971 年原始档案</button><button id="cinema-replay" type="button">保留记忆，重新回到院门前</button></div>
         </section>
         <div class="cinema-progress" aria-hidden="true"><span></span></div>
@@ -150,7 +158,7 @@
   </main>
 
   <div id="game-ui"></div>
-  <dialog id="archive-dialog" class="archive-dialog" aria-labelledby="archive-title"><button id="archive-close" type="button">合上档案</button><p class="kicker">RESTRICTED ARCHIVE / 1971.09</p><h2 id="archive-title">1971 的手术刀</h2><figure class="asset-photo"><img src="../assets/new/archive-files.jpg" width="1600" height="900" loading="lazy" alt="纸本记录、打字机与封存卷宗"><figcaption class="asset-code">机密残卷 · 1971 / 007</figcaption></figure><svg class="cancelled-badge" viewBox="0 0 280 170" role="img" aria-label="1971 年已注销工牌，编号 007"><rect x="5" y="5" width="270" height="160" rx="12" fill="#e4e6da" stroke="#59665c" stroke-width="3"/><path d="M120 16h40" stroke="#59665c" stroke-width="5"/><text x="140" y="48" text-anchor="middle" font-size="15" fill="#172026">省立第三外科疗养所</text><text x="140" y="108" text-anchor="middle" font-size="48" fill="#172026" font-family="monospace">1971 - 007</text><g transform="rotate(-12 140 135)" fill="#9c352e" stroke="#9c352e"><rect x="80" y="116" width="120" height="36" rx="3" fill="none" stroke-width="2"/><text x="140" y="141" text-anchor="middle" font-size="20" stroke="none">已注销</text></g></svg><h3>原省立第三外科疗养所移交清单（1971.09）</h3><p>1971 年秋，山坡旧楼因“违规开展记忆剥离与神经阻断实验”被勒令永久封存。主刀医师（工牌编号 007）拒不交回钥匙与白大褂，其工牌于当年 9 月 14 日作废注销。1998 年梅麓疗养院在原址北侧新建主楼时，施工队发现通往 B 区地下室的走廊无法被水泥封死。</p><h3>0333 · 来访者归档位</h3><p>B 区小楼单层共设 12 间标准客房，编号 0301 至 0312。档案系统中频繁出现的“0333 号房”并不在建筑平面图内，该编号同时收录当前临时试住访客与历史滞留档；前任陈小雨被强制转入的记录，必须与今晚的访客状态分别核对。</p><h3>记忆剥离实验 · 原始病历附页</h3><p>所谓的“把日子过得轻一点”，并非一次普通的宣传。每晚统一送来的无标签饮品，使痛苦与姓名一起逐渐模糊。家属将遗忘当作康复，日历却始终停在同一天。陈护士倒掉饮品后，第一次看清了监控里的两个凹陷。</p><p>被注销的并非巡房，而是可以追问巡房者身份的资格。工牌 007 背面的签收栏没有日期；04:33 的脚步从旧楼走入新楼，停在每一扇被反锁的门前。直到今天，夜班排班表仍没有为这个人留出名字。</p><h3>原始交接单上的最后一行</h3><p>“不要替来访者锁门。未锁的门仍通向南侧玫瑰园；反锁之后，门只通向 B 区。”你记下工牌 007，将陈护士的五页日志与六封家属来信放回原处。历史病历写着前任陈小雨的名字；当前试住单则标着 0333 临时访客。你是接替空缺的新任特护，正在查阅这两份不同的记录。</p><button id="archive-download" type="button">下载 1971_007_残缺病历.txt</button><p class="intake-fine">结局 C · 原始档案已解密。本故事中的机构、历史与档案均为虚构。</p></dialog>
+  <dialog id="archive-dialog" class="archive-dialog" aria-labelledby="archive-title"><button id="archive-close" type="button">合上档案</button><p class="kicker">RESTRICTED ARCHIVE / 1971.09</p><h2 id="archive-title">1971 的手术刀</h2><figure class="asset-photo"><img src="../assets/new/archive-files.jpg" width="1600" height="900" loading="lazy" alt="纸本记录、打字机与封存卷宗"><figcaption class="asset-code">机密残卷 · 1971 / 007</figcaption></figure><svg class="cancelled-badge" viewBox="0 0 280 170" role="img" aria-label="1971 年已注销工牌，编号 007"><rect x="5" y="5" width="270" height="160" rx="12" fill="#e4e6da" stroke="#59665c" stroke-width="3"/><path d="M120 16h40" stroke="#59665c" stroke-width="5"/><text x="140" y="48" text-anchor="middle" font-size="15" fill="#172026">省立第三外科疗养所</text><text x="140" y="108" text-anchor="middle" font-size="48" fill="#172026" font-family="monospace">1971 - 007</text><g transform="rotate(-12 140 135)" fill="#9c352e" stroke="#9c352e"><rect x="80" y="116" width="120" height="36" rx="3" fill="none" stroke-width="2"/><text x="140" y="141" text-anchor="middle" font-size="20" stroke="none">已注销</text></g></svg><h3>原省立第三外科疗养所移交清单（1971.09）</h3><p>主刀医师周明远，工牌 007。1971 年研发“草本安神合剂（高浓度神经抑制剂）+ 神经阻断术”，以剥离痛苦记忆为表面业务。因违规手术，旧楼于当年秋封存，工牌 9 月 14 日注销。1998 年新主楼在北侧落成时，地下通道和账本一并保留。</p><h3>0333 · 空白大脑供体准备室</h3><p>B 区标准客房编号 0301 至 0312。0333 不在建筑平面图内，是身份与记忆移植供体库的准备室。官网免费试住广告专门吸引年轻、独居、失眠者，VIP 通过匹配表挑选供体。@林间听风失联后，寻找好友的林默也住进了这间房。</p><h3>1,204 · 记忆标本名册</h3><p>“累计康复出院 1,204 人”对应 1,204 位记忆被洗成白纸、永久滞留在昨天的住客，并非出院者。陈小雨发现药房单与名册后被洗去记忆，所谓外地进修是掩盖滞留的说辞。</p><h3>04:33 · 脑波验收与门锁记录</h3><p>每晚 04:33 药效峰值，年迈的周明远仍戴着 1971 年注销工牌检查供体脑波。反锁房门意味着清醒戒备，会破坏大脑容器，因此院方护士在睡前诱导访客反锁，用门锁筛查异常供体。陈小雨留下“不替访客锁门”的警告；陈念是暗中递卡求助的新任特护。</p><h3>N-0433 · 陈念的第一份真实交接</h3><p>LETTER 207 的作者陈念，是陈小雨的亲妹妹。她伪造简历应聘急缺的夜班岗，只为寻找姐姐，今晚是第一个夜班。陈念将姐姐的五页日志、六封来信与供体匹配账本分别留存：历史滞留档写着陈小雨，0333 当前试住档写着林默，失联好友档写着 @林间听风。她们和他们都不该只剩一个编号。</p><button id="archive-download" type="button">下载 1971_007_残缺病历.txt</button><p class="intake-fine">结局 C · 原始档案已解密。本故事中的机构、历史与档案均为虚构。</p></dialog>
   <footer class="site-credits section-width"><nav class="footer-nav" aria-label="页脚导航"><a href="../index.html" target="_blank" rel="noopener">首页</a><a href="care.html" target="_blank" rel="noopener">日常照护</a><a href="about.html" target="_blank" rel="noopener">关于梅麓</a><a href="letters.html" target="_blank" rel="noopener">家属来信</a><a href="archive.html" target="_blank" rel="noopener">院内档案</a></nav><small>原创虚构互动体验 · 照片取自 Wikimedia Commons，作者、来源与逐项许可见<a href="../assets/new/README.md" target="_blank" rel="noopener">影像来源记录</a>；环境音来源与 CC0 许可见<a href="../assets/audio/sources.json" target="_blank" rel="noopener">音频来源记录</a>。照片所摄地点与故事机构无关。</small></footer>
   <noscript><div class="noscript">请开启 JavaScript。本页面为虚构作品，不提供医疗服务。</div></noscript>
 </body>

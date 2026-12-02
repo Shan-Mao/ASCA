@@ -1061,9 +1061,10 @@ test('late CAM04 responses fail even before the expiry interval runs', () => {
   }
 });
 
-test('chat restart confirms a full reset and returns to the chat entrance only after confirmation', () => {
+test('chat restart confirms a full reset and resets in place only after confirmation', () => {
   withUi(({ game, window }) => {
-    game.page = 'chat'; let clearAll; let destination; const removed = [];
+    game.page = 'chat'; let clearAll; let destination; const removed = []; const events = [];
+    window.dispatchEvent = (event) => events.push(event.type);
     game.save.newVisit = (value) => { clearAll = value; return true; };
     window.sessionStorage = { removeItem: (key) => removed.push(key) };
     window.location.replace = (url) => { destination = url; };
@@ -1074,7 +1075,9 @@ test('chat restart confirms a full reset and returns to the chat entrance only a
     game.$('#reset-cancel').emit('click');
     assert.equal(clearAll, undefined); assert.equal(destination, undefined); assert.deepEqual(removed, []);
     game.newVisit(true); game.$('#reset-confirm').emit('click');
-    assert.equal(clearAll, true); assert.match(destination, /chat\.html$/);
+    assert.equal(clearAll, true); assert.equal(destination, undefined);
+    assert.equal(game.role, 'patient');
+    assert.deepEqual(events, ['meilu:reset']);
     assert.deepEqual(removed, ['meilu_chat_briefed']);
   });
 });

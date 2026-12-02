@@ -138,9 +138,12 @@ test('evidence sources are whitelisted on reload and every source resolves to a 
   assert.deepEqual(save.data.run.evidence, ['staff-roster']);
 });
 
-test('staff login accepts exactly the three story codes and autofill depends on decoded evidence', () => {
-  for (const code of ['007', '1971', '0333']) assert.equal(validCode(code), true);
-  for (const code of ['', '7', '333', '1970', '0007', '007<script>']) assert.equal(validCode(code), false);
+test('staff login accepts N-0433 and the three legacy codes, with autofill based on decoded evidence', () => {
+  for (const code of ['N-0433', 'n-0433', ' N-0433 ', '007', '1971', '0333']) assert.equal(validCode(code), true);
+  for (const code of ['', '7', '333', '1970', '0007', 'N-043', 'N-04330', '007<script>', 'N-0433<script>']) assert.equal(validCode(code), false);
+  const staff = fs.readFileSync(path.join(scene, 'pages/staff.html'), 'utf8');
+  assert.match(staff, /pattern="\(\?:007\|1971\|0333\|\[Nn\]-0433\)"[^>]*maxlength="6"/);
+  assert.match(staff, /完成招聘栏交接核验后，可用 N-0433 登录/);
   assert.equal(decodedCode({ clues: [] }), null);
   assert.equal(decodedCode({ clues: ['archive-1971'] }), '1971');
   assert.equal(decodedCode({ clues: ['night-contract'] }), '007');

@@ -8,6 +8,9 @@
   const ECHO_PHOTO = './assets/new/ward-corridor-day.jpg';
   function hasNightEcho(data) { return data?.clues?.length >= 9 || data?.run?.tutorialComplete === true; }
   const CONTACT = '林间听风';
+  const RELAY_MESSAGE = '林默，LETTER 207 是我写的。我叫陈念，陈小雨是我亲姐姐，她已被洗去记忆留在院内。我伪造简历接了她空出的 B 区夜班岗，今晚是第一夜。交接通行码：N-0433。去官网关于梅麓的招聘栏输入它，就能接入我的值班记录；0333 和姐姐的下落，我会接着查。';
+  const hasRelayMessage = (data) => data?.clues?.includes('letter-207') === true;
+  const CAREER_CARD = Object.freeze({ href: './pages/about.html?role=patient#night-job', title: 'B 区夜班招聘 · 交接通行码核验', summary: '到招聘内网输入陈念提供的通行码，接续 N-0433 的第一夜。', footer: '前往招聘栏核验交接凭据 →' });
   const ROUNDS = Object.freeze([
     Object.freeze({ message: '嗨，看你也在搜城郊疗养院？最近是不是睡得不太好，觉得日子过得太沉了？', choices: Object.freeze([
       Object.freeze({ id: 'A', text: '是啊，工作压力太大，想找个安静的山坡院子住几天。' }),
@@ -56,7 +59,7 @@
       { at: '00:41', sender: '匿名访客 12', sticker: 'nod', text: '幸好当时我多问了一句怎么办理出院手续，结果客服支支吾吾半天，只说‘入住后会有专人照护，不需要操心离院的事’，听得我后背一凉直接拉黑了。' }
     ],
     'visitor-03': [
-      { at: '01:12', sender: '匿名访客 03', text: '别在公共频道问太多，管理员会删帖。我去年跟着装修队进过梅麓 B 区外围，他们主楼南侧通往山下的林荫道铁门根本不是装饰，一到傍晚五点就从外面反锁。' },
+      { at: '01:12', sender: '匿名访客 03', text: '别在公共频道问太多，管理员会删帖。我一直在追查一个从梅麓 B 区失踪的人，他们主楼南侧通往山下的林荫道铁门根本不是装饰，一到傍晚五点就从外面反锁。' },
       { at: '01:13', sender: '匿名访客 03', photo: 'old-gate-sign', caption: '傍晚 17:05 拍的南侧林荫道铁门' },
       { at: '01:15', sender: '匿名访客 03', gif: 'signal', text: '更邪门的是他们值班室的老监控，每天凌晨 04:33 都会闪一下，拍到一个胸口别着 007 号旧工牌的男人。你要是真点进了他们官网，记住千万别反锁房门！', evidence: 'chat-gate' }
     ]
@@ -151,11 +154,14 @@
     const history = Object.fromEntries(Object.entries(CHANNELS).map(([key, value]) => [key, [...value]]));
     let activeView = 'private'; let sidebarOpen = false; let soundEnabled = true; let disposed = false; let rescue = false; let unread = false; let titleTimer = null;
     let visitId = host.meiluGame?.save.visitId;
-    let replyGeneration = 0;
+    let replyGeneration = 0; let relay = false;
     let echo = false; let echoWithdrawn = false; let echoTimer = null; let echoImage = null; let echoStartedAt = null; let echoRemaining = ECHO_DURATION; let echoGeneration = 0;
     const make = (tag, cls, text) => { const node = doc.createElement(tag); if (cls) node.className = cls; if (text !== undefined) node.textContent = text; return node; };
     const listen = (target, type, handler) => { if (!target?.addEventListener) return; target.addEventListener(type, handler); listeners.push(() => target.removeEventListener(type, handler)); };
-    const stamp = () => new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false });
+    const storyStartedAt = Date.now();
+    const storyStartTime = new Date(); storyStartTime.setHours(23, 54, 0, 0);
+    const storyNow = () => new Date(storyStartTime.getTime() + Date.now() - storyStartedAt);
+    const stamp = () => storyNow().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false });
     function linkCard(info) {
       const link = make('a', 'site-card'); link.href = info.href; link.target = '_blank'; link.rel = 'noopener';
       link.setAttribute('aria-label', info.title + ' 在新标签页打开');
@@ -175,7 +181,7 @@
         const image = make('img'); image.src = `./assets/chat/${message.photo}.jpg`; image.alt = message.caption; image.width = 400; image.height = 300; image.loading = 'lazy'; listen(image, 'load', () => { if (!disposed && activeView === 'sleepless' && echo && !echoWithdrawn) scrollToLatest(); }); button.append(image, make('span', 'photo-watermark', `${message.at} · 手机随手拍`));
         figure.append(button, make('figcaption', '', message.caption)); listen(button, 'click', () => { $('chat-lightbox-image').src = image.src; $('chat-lightbox-image').alt = image.alt; $('chat-lightbox-caption').textContent = message.caption; $('chat-lightbox').showModal(); }); content.append(figure);
       }
-      if (message.link) content.append(linkCard(FORUM_CARD));
+      if (message.link) content.append(linkCard(message.link === 'careers' ? CAREER_CARD : FORUM_CARD));
       if (message.evidence) {
         const button = make('button', 'chat-evidence', message.evidence === 'chat-rumor' ? '收录：群聊传闻：青槐半山雾后封路' : '收录：铁门、007 与不锁门的规矩'); button.type = 'button';
         listen(button, 'click', () => { host.meiluGame?.collectEvidence(message.evidence, button); }); content.append(button);
@@ -220,6 +226,8 @@
       figure.append(image, make('figcaption', '', '窗外……你们看到了吗？')); content.append(figure); article.append(avatar, content); messages.append(article);
     }
     function renderContact() {
+      $('relay-presence')?.classList.toggle('is-offline', !relay);
+      if ($('relay-signature')) $('relay-signature').textContent = relay ? '在线 · 新私信 / 陈念' : '离线 · 留言已归档';
       $('contact-presence')?.classList.toggle('is-offline', echo);
       $('contact-room-dot')?.classList.toggle('is-offline', echo);
       if ($('contact-signature')) $('contact-signature').textContent = echo ? '已办理试住登记 · 0333 室' : '置顶私信 · 在线';
@@ -249,6 +257,8 @@
         appendMessage({ sender: CONTACT, text: '你还在看那个网站吗？！刚才频道里有人查到他们以前根本不叫梅麓！别在里面留太久，如果看到一个叫‘员工交接内网’的入口，试试用 1971 年那个注销工号登录！' });
         appendMessage({ sender: '[MEILU_007]', text: '0333 号访客，夜深了，请回到你的房间。' });
       }
+      if (activeView === 'visitor-03' && relay) appendMessage({ sender: '匿名访客 03 · 陈念', at: '04:33', text: RELAY_MESSAGE, link: 'careers' });
+      if (privateView && rescue) messages.append(make('p', 'echo-interrupted', '失联终端的延迟回传 · 下方系统消息来自院内监听'));
       if (privateView && echo) { appendMessage({ sender: CONTACT, text: '别信官网的满意度，我看到……' }); messages.append(make('p', 'echo-interrupted', '消息未发送完 · 对方已离线')); }
       $('typing-status').textContent = privateView && !echo && state.phase === 'typing' ? `${CONTACT}正在输入……` : '';
       $('round-status').textContent = privateView ? `第 ${state.round + 1} / ${ROUNDS.length} 轮` : `${records.length + (activeView === 'sleepless' && echo ? 1 : 0)} 条记录`;
@@ -274,7 +284,7 @@
       if (disposed) return;
       pauseEcho(); replyGeneration += 1; pending.forEach(clearTimeout); pending.clear();
       Object.entries(CHANNELS).forEach(([view, records]) => { history[view] = [...records]; }); used.clear();
-      rescue = false; echo = false; echoWithdrawn = false; echoImage = null; echoRemaining = ECHO_DURATION;
+      rescue = false; relay = false; echo = false; echoWithdrawn = false; echoImage = null; echoRemaining = ECHO_DURATION;
       unread = false; clearInterval(titleTimer); doc.title = ROOM_NAME;
       navButtons.forEach((button) => button.classList.remove('has-new-message'));
       conversation.reset(); switchView('private');
@@ -303,6 +313,11 @@
         visitId = save.visitId; restartChat();
         changed = true;
       }
+      if (!relay && hasRelayMessage(save.data)) {
+        relay = true;
+        navButtons.find((button) => button.dataset.view === 'visitor-03')?.classList.toggle('has-new-message', activeView !== 'visitor-03');
+        changed = true;
+      }
       if (!rescue && save.data.clues.length >= 6) {
         rescue = true; unread = doc.hidden || activeView !== 'private';
         clearInterval(titleTimer);
@@ -325,19 +340,23 @@
     listen($('open-sidebar'), 'click', () => setSidebar(true)); listen($('close-sidebar'), 'click', () => setSidebar(false)); listen($('sidebar-backdrop'), 'click', () => setSidebar(false));
     listen($('chat-lightbox-close'), 'click', () => $('chat-lightbox').close());
     listen(doc, 'keydown', (event) => { if (sidebarOpen && event.key === 'Escape') { event.preventDefault(); setSidebar(false); } });
-    listen($('restart-chat'), 'click', () => host.meiluGame?.newVisit(true));
+    listen($('restart-chat'), 'click', () => {
+      if (typeof host.meiluGame?.newVisit === 'function') { host.meiluGame.newVisit(true); return; }
+      $('composer-note').textContent = '游戏控制器尚未就绪，请刷新页面后重试。聊天记录尚未清除。';
+    });
     listen($('sound-toggle'), 'click', () => { soundEnabled = !soundEnabled; notifier.setEnabled(soundEnabled); $('sound-toggle').textContent = soundEnabled ? '提示音：开' : '提示音：关'; $('sound-toggle').setAttribute('aria-pressed', String(soundEnabled)); if (soundEnabled) void notifier.unlock(); });
     listen(doc, 'pointerdown', () => { void notifier.unlock(); }); listen(doc, 'keydown', () => { void notifier.unlock(); });
     listen(doc, 'visibilitychange', () => { if (doc.hidden) { conversation.pause(); pauseEcho(); } else { checkRescue(); if (activeView === 'private') { if (!echo) conversation.resume(); unread = false; clearInterval(titleTimer); } startEcho(); } });
     listen(host, 'storage', (event) => { if (!event.key || event.key.startsWith('meilu_care_save')) checkRescue(); });
+    listen(host, 'meilu:reset', () => { visitId = host.meiluGame?.save.visitId; restartChat(); });
     listen(host, 'meilu:evidence', checkRescue); listen(host, 'focus', checkRescue);
     listen(host, 'pagehide', () => { conversation.pause(); pauseEcho(); }); listen(host, 'pageshow', () => { checkRescue(); if (!doc.hidden && activeView === 'private' && !echo) conversation.resume(); startEcho(); });
-    $('date-label').textContent = `${new Date().toLocaleDateString('zh-CN', { month: 'long', day: 'numeric' })} · 今夜 ${stamp()}`;
+    $('date-label').textContent = `${storyStartTime.toLocaleDateString('zh-CN', { month: 'long', day: 'numeric' })} · 今夜 ${stamp()}`;
     conversation.start(); checkRescue(); if (doc.hidden) conversation.pause();
     return { conversation, switchView, destroy() { disposed = true; pauseEcho(); root.classList.remove('has-night-photo'); conversation.destroy(); notifier.destroy(); listeners.forEach((remove) => remove()); pending.forEach(clearTimeout); clearInterval(titleTimer); doc.body.classList.remove('sidebar-is-open'); $('conversation').inert = false; root.dataset.initialized = 'false'; } };
   }
 
-  const api = { ROOM_NAME, CONTACT, ROUNDS, SITE_CARD, FORUM_CARD, STICKERS, CHANNELS, TYPING_DELAY, SESSION_KEY, ECHO_DURATION, ECHO_PHOTO, hasNightEcho, createState, selectChoice, receiveReply, createConversation, recordBriefing, createNotifier, stickerMarkup, animatedMarkup, initChat };
+  const api = { ROOM_NAME, CONTACT, ROUNDS, SITE_CARD, FORUM_CARD, STICKERS, CHANNELS, TYPING_DELAY, SESSION_KEY, ECHO_DURATION, ECHO_PHOTO, hasNightEcho, hasRelayMessage, RELAY_MESSAGE, CAREER_CARD, createState, selectChoice, receiveReply, createConversation, recordBriefing, createNotifier, stickerMarkup, animatedMarkup, initChat };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof document !== 'undefined' && typeof window !== 'undefined') {
     const initialize = () => initChat(document, window);

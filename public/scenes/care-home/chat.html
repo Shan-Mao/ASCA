@@ -9,14 +9,14 @@
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./chat.css">
-  <script src="./shared-ui.js" defer></script>
-  <script src="./role-state.js" defer></script>
-  <script src="./shared-state.js" defer></script>
-  <script src="./role-controller.js" defer></script>
-  <script src="./ambience.js" defer></script>
-  <script src="./game-core.js" defer></script>
-  <script src="./app.js" defer></script>
-  <script src="./chat.js" defer></script>
+  <script src="./shared-ui.js?v=20261130-relay" defer></script>
+  <script src="./role-state.js?v=20261130-relay" defer></script>
+  <script src="./shared-state.js?v=20261130-relay" defer></script>
+  <script src="./role-controller.js?v=20261130-relay" defer></script>
+  <script src="./ambience.js?v=20261130-relay" defer></script>
+  <script src="./game-core.js?v=20261130-relay" defer></script>
+  <script src="./app.js?v=20261130-relay" defer></script>
+  <script src="./chat.js?v=20261130-relay" defer></script>
 </head>
 <body data-page="chat">
   <a class="skip-link" href="#conversation">跳至聊天内容</a>
@@ -39,7 +39,7 @@
         <h2>在线私信 <span>14 人</span></h2>
         <button type="button" class="nav-item direct-item is-current" data-view="private" aria-current="page" aria-controls="conversation"><span class="avatar" aria-hidden="true">林<i id="contact-presence" class="presence"></i></span><span><strong>@林间听风</strong><small id="contact-signature">置顶私信 · 在线</small></span><span id="contact-room-dot" class="room-dot" aria-hidden="true"></span></button>
         <button type="button" class="nav-item direct-item" data-view="visitor-12" aria-controls="conversation"><span class="avatar avatar-ochre" aria-hidden="true">12<i class="presence"></i></span><span><strong>匿名访客 12</strong><small>在线 · 可查看私信</small></span></button>
-        <button type="button" class="nav-item direct-item" data-view="visitor-03" aria-controls="conversation"><span class="avatar avatar-slate" aria-hidden="true">03<i class="presence"></i></span><span><strong>匿名访客 03</strong><small>在线 · 可查看私信</small></span></button>
+        <button type="button" class="nav-item direct-item" data-view="visitor-03" aria-controls="conversation"><span class="avatar avatar-slate" aria-hidden="true">03<i id="relay-presence" class="presence is-offline"></i></span><span><strong>匿名访客 03</strong><small id="relay-signature">离线 · 留言已归档</small></span></button>
         <p class="other-members">另有 11 位访客在房间内</p>
       </nav>
       <div class="sidebar-foot"><span class="presence" aria-hidden="true"></span><span>虚构情景 · 预设对话</span></div>
@@ -54,7 +54,7 @@
       <div class="conversation-toolbar"><span id="conversation-label">@ 林间听风 · 私信</span><button id="sound-toggle" type="button" aria-pressed="true">提示音：开</button></div>
       <section class="message-scroll" id="message-scroll" aria-label="聊天记录" tabindex="0">
         <div class="date-divider"><span id="date-label">今夜</span></div>
-        <div class="room-welcome" id="room-welcome"><h2>夜深了，找个地方坐坐。</h2><p>你正在以匿名身份浏览这个房间。</p></div>
+        <div class="room-welcome" id="room-welcome"><h2>林默 · 寻找失联的 @林间听风</h2><p>好友赴梅麓免费试住后失联。这是对方失联前留下的四段私信，按原顺序回放；官网链接是你目前唯一的线索。</p></div>
         <div id="messages" role="log" aria-label="匿名聊天消息" aria-live="polite" aria-relevant="additions" aria-atomic="false"></div>
       </section>
       <footer class="composer" aria-label="预设回复">
@@ -62,7 +62,7 @@
         <div class="composer-heading"><span id="reply-label">选择一句回复</span><span id="round-status">共 4 轮</span></div>
         <div class="reply-options" id="reply-options" role="group" aria-labelledby="reply-label"></div>
         <p class="composer-note" id="composer-note">使用预设回复继续，支持键盘 Tab 与 Enter。</p>
-        <div class="composer-bottom"><a href="../../index.html">← 返回作品集</a><button id="restart-chat" type="button" disabled>重新开始</button></div>
+        <div class="composer-bottom"><a href="../../index.html">← 返回作品集</a><button id="restart-chat" type="button">重新开始</button></div>
       </footer>
     </main>
   </div>
